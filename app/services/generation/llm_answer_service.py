@@ -13,6 +13,7 @@ from typing import Any, AsyncGenerator, Optional
 
 from app.core.config import get_settings
 from app.core.exceptions import GenerationError, InsufficientEvidenceError
+from app.core.instrumentation import mark, set_attributes, stage
 from app.core.logging import get_logger
 from app.models.domain import Language, SafetyFlag, UserProfile
 from app.models.schemas import Citation, QueryResponse, RetrievedChunk
@@ -30,6 +31,57 @@ _CITATION_PATTERN = re.compile(
 _PAGE_IN_REF_PATTERN = re.compile(r"\bp(?:age|\.|\b)\s*(\d+)", re.IGNORECASE)
 _SOURCE_NOISE_PATTERN = re.compile(r"[^a-z0-9]+")
 _SOURCE_EXTENSIONS = (".pdf", ".txt", ".docx", ".doc", ".html", ".md")
+
+
+def _record_ollama_counters(data: dict[str, Any]) -> None:
+    """
+    Reporte dans la trace les compteurs que renvoie Ollama (action F02).
+
+    Ollama mesure de l'intérieur ce qu'un chronomètre extérieur ne peut pas
+    séparer : `load_duration` isole le chargement des poids du temps de
+    génération, et c'est lui qui distingue un essai froid d'un essai chaud —
+    distinction que la validation de F02 exige explicitement. `eval_count` et
+    `eval_duration` donnent le débit réel en tokens par seconde, au lieu de
+    le déduire d'un comptage de caractères.
+
+    Toutes les durées d'Ollama sont en nanosecondes.
+    """
+    if not isinstance(data, dict):
+        return
+
+    def _ms(key: str) -> Optional[float]:
+        value = data.get(key)
+        return round(value / 1e6, 2) if isinstance(value, (int, float)) else None
+
+    counters: dict[str, Any] = {
+        "ollama_total_ms": _ms("total_duration"),
+        "ollama_load_ms": _ms("load_duration"),
+        "ollama_prompt_eval_ms": _ms("prompt_eval_duration"),
+        "ollama_eval_ms": _ms("eval_duration"),
+        "ollama_prompt_tokens": data.get("prompt_eval_count"),
+        "ollama_output_tokens": data.get("eval_count"),
+        "ollama_done_reason": data.get("done_reason"),
+    }
+
+    eval_ms = counters["ollama_eval_ms"]
+    tokens = counters["ollama_output_tokens"]
+    if eval_ms and tokens:
+        counters["ollama_tokens_par_seconde"] = round(tokens / (eval_ms / 1000.0), 2)
+
+    load_ms = counters["ollama_load_ms"]
+    if load_ms is not None:
+        # Un chargement de poids de plusieurs secondes signale un essai froid :
+        # le modèle n'était pas résident. Mélanger ces essais aux essais chauds
+        # fausse toute médiane de latence.
+        counters["ollama_essai_froid"] = load_ms > 1000.0
+
+    # `done_reason == "length"` signifie que la réponse a été coupée à
+    # num_predict : elle est incomplète, et la juger sur sa complétude sans le
+    # savoir attribuerait au modèle une lacune qui vient du plafond de tokens.
+    if data.get("done_reason") == "length":
+        counters["ollama_reponse_tronquee"] = True
+
+    set_attributes(**{key: value for key, value in counters.items() if value is not None})
 
 
 def _normalize_source(name: str) -> str:
@@ -292,9 +344,16 @@ class LLMAnswerService:
 
     async def _call_llm(self, system_prompt: str, user_prompt: str) -> str:
         """Appelle le LLM (Ollama ou compatible OpenAI)."""
-        if self.settings.llm_provider == "ollama":
-            return await self._call_ollama(system_prompt, user_prompt)
-        else:
+        with stage(
+            "generation.llm",
+            modele=self.settings.llm_model,
+            num_ctx=self.settings.llm_num_ctx,
+            num_predict=self.settings.llm_max_tokens,
+            prompt_caracteres=len(system_prompt) + len(user_prompt),
+            stream=False,
+        ):
+            if self.settings.llm_provider == "ollama":
+                return await self._call_ollama(system_prompt, user_prompt)
             return await self._call_openai_compatible(system_prompt, user_prompt)
 
     async def _call_ollama(self, system_prompt: str, user_prompt: str) -> str:
@@ -318,6 +377,7 @@ class LLMAnswerService:
             )
             response.raise_for_status()
             data = response.json()
+            _record_ollama_counters(data)
             return data["message"]["content"]
 
     async def _call_openai_compatible(
@@ -362,6 +422,15 @@ class LLMAnswerService:
             "stream": True,
         }
 
+        set_attributes(
+            generation_stream=True,
+            generation_modele=self.settings.llm_model,
+            generation_num_ctx=self.settings.llm_num_ctx,
+            generation_prompt_caracteres=len(system_prompt) + len(user_prompt),
+        )
+        first_token_seen = False
+        token_count = 0
+
         async with httpx.AsyncClient(timeout=self.settings.llm_timeout) as client:
             async with client.stream(
                 "POST",
@@ -387,9 +456,22 @@ class LLMAnswerService:
                             raise GenerationError(f"Ollama : {data['error']}")
                         token = data.get("message", {}).get("content", "")
                         if token:
+                            if not first_token_seen:
+                                # TTFT : le premier token de contenu, pas le
+                                # premier événement SSE. Ollama émet des lignes
+                                # au contenu vide, et les compter ferait
+                                # annoncer un délai au premier token que
+                                # l'usager ne voit pas.
+                                mark("first_token", tokens_avant=token_count)
+                                first_token_seen = True
+                            token_count += 1
                             yield token
+                        if data.get("done"):
+                            _record_ollama_counters(data)
                     except json.JSONDecodeError:
                         continue
+
+        set_attributes(generation_tokens_streames=token_count)
 
     def _extract_citations(
         self,

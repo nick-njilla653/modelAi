@@ -1,0 +1,105 @@
+# GOV-AI 2.0 — F03 · Profil de banc de mesure
+#
+# Surcharge de `docker-compose.yml` pour les exécutions mesurées. S'emploie en
+# superposition, jamais seul :
+#
+#   docker compose -f docker-compose.yml -f docker-compose.bench.yml up -d govai-api
+#
+# Registre d'actions : F03 (adapter le banc au PC et à Docker), F02 et F04
+# (activation de l'instrumentation et des traces).
+#
+# ── Ce que ce profil change, et pourquoi ─────────────────────────────────────
+#
+# 1. Pas de rechargement automatique. En développement l'API tourne avec
+#    `--reload --reload-dir /app/app` : uvicorn surveille l'arborescence et
+#    maintient un processus superviseur en plus du processus applicatif. Deux
+#    conséquences pour une mesure — la surveillance de fichiers consomme du CPU
+#    sur une machine qui n'en a que deux alloués, et une sauvegarde de fichier
+#    pendant un essai redémarre le serveur, ce qui vide le cross-encoder chargé
+#    en mémoire et transforme la suite de l'essai en essais froids sans que rien
+#    ne le signale.
+#
+# 2. Un seul processus applicatif, un seul worker. Deux workers se partageraient
+#    les 2 Gio du plafond et chargeraient chacun leur copie du cross-encoder.
+#
+# 3. Le code est monté en lecture seule. Une mesure doit porter sur un état figé
+#    du code ; le montage en lecture seule rend une modification accidentelle
+#    impossible pendant l'essai au lieu de la rendre seulement improbable.
+#
+# 4. `metadata/` et `storage/traces` sont montés depuis l'hôte. Les traces et
+#    les manifestes doivent survivre à la destruction du conteneur et être
+#    lisibles sans `docker cp`.
+#
+# 5. Journalisation en WARNING. Le pipeline écrit plusieurs entrées INFO par
+#    requête ; sur 100 requêtes mesurées, l'écriture de journal devient une
+#    partie mesurable de la latence qu'on prétend attribuer au modèle.
+#
+# ── Ce que ce profil ne change pas ───────────────────────────────────────────
+#
+# Les plafonds de ressources restent identiques à ceux du profil courant
+# (2 CPU / 2 Gio pour l'API). C'est volontaire : une mesure prise sous d'autres
+# plafonds ne décrirait pas le système que l'on exploite. Ce profil isole
+# l'exécution, il ne la privilégie pas.
+#
+# Les volumes de données (Milvus, Elasticsearch, PostgreSQL, Neo4j, Ollama) sont
+# ceux du profil courant. Aucune migration de volume pendant une campagne, selon
+# la consigne du plan d'action. Un essai comparatif portant sur le stockage
+# devra définir ses propres volumes, sous un autre nom de projet.
+
+name: govai2-sprint3
+
+services:
+
+  govai-api:
+    # Pas de --reload, un seul worker, journalisation réduite.
+    command: >
+      python -m uvicorn app.main:app
+      --host 0.0.0.0 --port 8000
+      --workers 1
+      --log-level warning
+      --no-access-log
+    environment:
+      - APP_ENV=test
+      - APP_DEBUG=false
+      - LOG_LEVEL=WARNING
+
+      # F02 — instrumentation par étape et relevé des ressources.
+      - BENCH_RESOURCE_SAMPLING=true
+      - BENCH_SAMPLE_INTERVAL_MS=250
+
+      # F04 — trace recalculable par requête.
+      - BENCH_TRACE_ENABLED=true
+      - BENCH_TRACE_PATH=/app/storage/traces
+      # 0 conserve le passage entier : sans le texte, un score d'ancrage ne
+      # peut pas être recalculé hors ligne et la trace manque son objet.
+      - BENCH_TRACE_CONTEXT_CHARS=0
+      # Étiquette de campagne, à surcharger par essai :
+      #   BENCH_RUN_LABEL=E1_rerank_10x512 docker compose ... up -d govai-api
+      - BENCH_RUN_LABEL=${BENCH_RUN_LABEL:-bench}
+
+      # La recherche web est coupée : la disponibilité des sites publics varie
+      # d'une heure à l'autre et rendrait deux passes incomparables. L'essai E6
+      # la rétablira avec son propre protocole et des pages figées.
+      - WEB_SEARCH_ENABLED=false
+
+    volumes:
+      # Code en lecture seule : l'état mesuré ne peut pas changer en cours
+      # d'essai.
+      - ./app:/app/app:ro
+      - ./scripts:/app/scripts:ro
+      - ./eval:/app/eval
+      # Sorties du banc, visibles depuis l'hôte.
+      - ./metadata:/app/metadata
+      - ./storage/traces:/app/storage/traces
+      - govai_storage:/app/storage
+      - govai_logs:/app/logs
+
+    # Pas de redémarrage automatique : un conteneur qui redémarre après un
+    # dépassement mémoire fausserait la suite de la campagne en silence.
+    # L'arrêt doit être constaté, pas rattrapé.
+    restart: "no"
+
+  # Le service d'amorçage des modèles n'a rien à faire pendant une mesure :
+  # il déclencherait un téléchargement concurrent sur la même machine.
+  ollama-init:
+    profiles: ["amorcage"]

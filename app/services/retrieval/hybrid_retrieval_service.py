@@ -15,6 +15,9 @@ import asyncio
 from typing import Any, Optional
 
 from app.core.config import get_settings
+# Importé sous un alias : `retrieve_stage` a un paramètre nommé `stage`, qui
+# masquerait le gestionnaire de contexte.
+from app.core.instrumentation import set_attributes, stage as probe_stage
 from app.core.logging import get_logger
 from app.models.schemas import RetrievedChunk
 from app.models.domain import Language
@@ -83,16 +86,19 @@ class HybridRetrievalService:
         # Étape 1 : Réécriture de requête (heuristique légère)
         query_expanded = query
         if expand_query:
-            query_expanded = self._expand_query_heuristic(query)
+            with probe_stage("retrieval.expand") as measured:
+                query_expanded = self._expand_query_heuristic(query)
+                measured["expanded"] = query_expanded != query
 
         # Étapes 2 & 3 : Recherche parallèle (sparse + dense)
+        #
+        # Les deux moteurs sont chronométrés séparément bien qu'exécutés en
+        # parallèle : leur somme dépasse donc le temps réel de cette phase, et
+        # c'est voulu. Savoir que le dense coûte 70 ms quand le lexical en coûte
+        # 10 oriente l'optimisation ; ne connaître que le maximum des deux ne
+        # dit pas lequel optimiser.
         sparse_results, dense_results = await asyncio.gather(
-            self._bm25.search(
-                query=query_expanded,
-                top_k=top_k_sparse,
-                language=language,
-                filters=filters,
-            ),
+            self._timed_sparse(query_expanded, top_k_sparse, language, filters),
             self._dense_search(query_expanded, top_k_dense, filters),
         )
 
@@ -104,25 +110,31 @@ class HybridRetrievalService:
 
         if not sparse_results and not dense_results:
             logger.warning("retrieval_no_results", query=query[:100])
+            set_attributes(retrieval_empty=True)
             return []
 
         # Étape 4 : Fusion RRF
-        rrf_results = merge_results_with_rrf(
-            dense_results=dense_results,
-            sparse_results=sparse_results,
-            top_k=top_k_rerank,
-            k=self.settings.rrf_k,
-        )
+        with probe_stage("retrieval.fusion", candidats_dense=len(dense_results),
+                   candidats_sparse=len(sparse_results)) as measured:
+            rrf_results = merge_results_with_rrf(
+                dense_results=dense_results,
+                sparse_results=sparse_results,
+                top_k=top_k_rerank,
+                k=self.settings.rrf_k,
+            )
+            measured["fusionnes"] = len(rrf_results)
 
         # Étape 5 : Reranking (si disponible)
         if self._reranking_service is not None and rrf_results:
-            ranked_results = await self._reranking_service.rerank(
-                query=query,
-                chunks=rrf_results,
-                top_k=top_k_final,
-            )
+            with probe_stage("retrieval.rerank", candidats=len(rrf_results), top_k=top_k_final):
+                ranked_results = await self._reranking_service.rerank(
+                    query=query,
+                    chunks=rrf_results,
+                    top_k=top_k_final,
+                )
         else:
             # Sans reranker : utiliser le score RRF directement
+            set_attributes(reranker_absent=True)
             ranked_results = rrf_results[:top_k_final]
             for doc in ranked_results:
                 doc["final_score"] = doc.get("rrf_score", 0.0)
@@ -165,22 +177,26 @@ class HybridRetrievalService:
             Documents bruts ordonnés, porteurs de `chunk_id`.
         """
         expanded = self._expand_query_heuristic(query)
+        set_attributes(baseline_stage=stage, baseline_depth=depth)
 
         if stage == "bm25":
-            return await self._bm25.search(query=expanded, top_k=depth, language=language)
+            return await self._timed_sparse(expanded, depth, language, None)
         if stage == "dense":
             return await self._dense_search(expanded, depth, None)
 
         sparse, dense = await asyncio.gather(
-            self._bm25.search(query=expanded, top_k=depth, language=language),
+            self._timed_sparse(expanded, depth, language, None),
             self._dense_search(expanded, depth, None),
         )
-        fused = merge_results_with_rrf(
-            dense_results=dense,
-            sparse_results=sparse,
-            top_k=depth,
-            k=self.settings.rrf_k,
-        )
+        with probe_stage("retrieval.fusion", candidats_dense=len(dense),
+                         candidats_sparse=len(sparse)) as measured:
+            fused = merge_results_with_rrf(
+                dense_results=dense,
+                sparse_results=sparse,
+                top_k=depth,
+                k=self.settings.rrf_k,
+            )
+            measured["fusionnes"] = len(fused)
         if stage == "rrf":
             return fused
         if stage == "rerank":
@@ -188,8 +204,26 @@ class HybridRetrievalService:
                 raise RuntimeError("Reranker indisponible : la baseline B3 ne peut être mesurée.")
             # Comme `retrieve`, le reranker reçoit la requête d'origine, non
             # la requête réécrite.
-            return await self._reranking_service.rerank(query=query, chunks=fused, top_k=depth)
+            with probe_stage("retrieval.rerank", candidats=len(fused), top_k=depth):
+                return await self._reranking_service.rerank(
+                    query=query, chunks=fused, top_k=depth
+                )
         raise ValueError(f"Étape inconnue : {stage}")
+
+    async def _timed_sparse(
+        self,
+        query: str,
+        top_k: int,
+        language: Optional[str],
+        filters: Optional[dict[str, Any]],
+    ) -> list[dict]:
+        """Recherche lexicale, chronométrée séparément du dense."""
+        with probe_stage("retrieval.sparse", top_k=top_k) as measured:
+            results = await self._bm25.search(
+                query=query, top_k=top_k, language=language, filters=filters,
+            )
+            measured["resultats"] = len(results)
+            return results
 
     async def _dense_search(
         self,
@@ -197,20 +231,33 @@ class HybridRetrievalService:
         top_k: int,
         filters: Optional[dict[str, Any]],
     ) -> list[dict]:
-        """Embedding + recherche dense Milvus."""
+        """
+        Embedding + recherche dense Milvus, chronométrés séparément.
+
+        La distinction compte : l'embedding de la requête est un appel réseau à
+        Ollama, la recherche est un appel à Milvus. Les confondre empêche de
+        voir lequel domine — et c'est l'embedding qui dominait dans les mesures
+        de septembre, où B1 mettait 74 ms de médiane contre 10 ms pour B0.
+        """
         if self._embedding_service is None:
             logger.warning("no_embedding_service_for_dense_retrieval")
+            set_attributes(dense_unavailable="service d'embedding absent")
             return []
 
         try:
-            query_embedding = await self._embedding_service.embed_text(query)
-            return self._milvus.search(
-                query_embedding=query_embedding,
-                top_k=top_k,
-                filters=filters,
-            )
+            with probe_stage("retrieval.dense.embedding", caracteres=len(query)):
+                query_embedding = await self._embedding_service.embed_text(query)
+            with probe_stage("retrieval.dense.search", top_k=top_k) as measured:
+                results = self._milvus.search(
+                    query_embedding=query_embedding,
+                    top_k=top_k,
+                    filters=filters,
+                )
+                measured["resultats"] = len(results)
+                return results
         except Exception as exc:
             logger.error("dense_search_failed", error=str(exc))
+            set_attributes(dense_failed=f"{type(exc).__name__}: {exc}")
             return []
 
     def _expand_query_heuristic(self, query: str) -> str:

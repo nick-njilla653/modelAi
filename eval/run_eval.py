@@ -23,6 +23,65 @@ def _fmt(value) -> str:
     return f"{value:.4f}" if isinstance(value, (int, float)) else "n/d"
 
 
+def _prop(block: dict | None) -> str:
+    """
+    Affiche une proportion avec son dénominateur, et « NA » quand elle n'en a pas.
+
+    Un « 0.0000 » et un « NA » se lisent de la même façon dans un tableau s'ils
+    sont rendus pareil ; la distinction est précisément ce que le lot L1
+    introduit (action P03).
+    """
+    if not block:
+        return "non calculé"
+    if block.get("na") or block.get("value") is None:
+        return f"NA ({block.get('na_reason', 'dénominateur vide')})"
+    return f"{block['value']:.4f}  [{block['numerator']}/{block['denominator']} {block.get('unit', '')}]".rstrip()
+
+
+def _print_generation(gen: dict) -> None:
+    """Rend les métriques de génération en séparant proxies et grandeurs annotées."""
+    proxies = gen.get("proxies_lexicaux") or {}
+    annotated = gen.get("grandeurs_annotees") or {}
+    symmetry = gen.get("symetrie_bilingue") or {}
+    issues = gen.get("issues") or {}
+
+    print("  Génération — indicateurs lexicaux (non probants)")
+    for key, label in (
+        ("keyword_recall", "Rappel des mots-clés attendus"),
+        ("context_bigram_overlap", "Recouvrement de bigrammes"),
+        ("citation_source_match", "Correspondance nom de source"),
+    ):
+        block = proxies.get(key) or {}
+        print(f"    {label:<32} {_prop(block.get('macro'))}")
+        # La micro accompagne la macro : son dénominateur est l'unité réelle
+        # (phrases, citations, mots-clés), là où celui de la macro compte des
+        # réponses. « 4/5 phrases » se lit mieux que « 0.8/1 réponse ».
+        micro = block.get("micro") or {}
+        if micro.get("value") is not None:
+            print(f"    {'  dont micro':<32} {_prop(micro)}")
+
+    print("  Génération — grandeurs annotées")
+    for key, label in (
+        ("groundedness", "Groundedness (G)"),
+        ("exactitude", "Exactitude"),
+        ("completude", "Complétude"),
+        ("couverture_citations", "Couverture des citations"),
+    ):
+        block = annotated.get(key) or {}
+        print(f"    {label:<32} {_prop(block.get('macro'))}")
+
+    print("  Symétrie bilingue")
+    print(f"    {'ISB sur groundedness':<32} {_prop(symmetry.get('isb_sur_groundedness'))}")
+    print(f"    {'ISB sur recouvrement':<32} {_prop(symmetry.get('isb_sur_recouvrement'))}")
+
+    if issues.get("counts"):
+        print("  Issues des requêtes (catégories disjointes)")
+        labels = issues.get("labels") or {}
+        for name, count in issues["counts"].items():
+            if count:
+                print(f"    {count:>3}  {labels.get(name, name)}")
+
+
 def _print_report(data: dict, k_values: list[int]) -> None:
     print(f"\n=== {data['baseline_id']} — {data['baseline_description']} ===")
     print(f"  {data['num_queries']} questions · mode {data['mode']}")
@@ -35,12 +94,7 @@ def _print_report(data: dict, k_values: list[int]) -> None:
 
     gen = data.get("generation")
     if gen:
-        print("  Génération")
-        print(f"    Rappel des mots-clés attendus = {_fmt(gen['keyword_recall'])}")
-        print(f"    Fidélité (lexicale)           = {_fmt(gen['faithfulness'])}")
-        print(f"    Précision des citations       = {_fmt(gen['citation_precision'])}  (cible ≥ 0.95)")
-        print(f"    Taux de refus                 = {_fmt(gen['refusal_rate'])}")
-        print(f"    ISB                           = {_fmt(gen['isb'])}  (cible ≥ 0.85)")
+        _print_generation(gen)
 
     system = data["system"]
     latency = system.get("end_to_end") or system.get("retrieval")
@@ -49,7 +103,11 @@ def _print_report(data: dict, k_values: list[int]) -> None:
           f"  · taux d'erreur={_fmt(system['error_rate'])}")
 
     for constraint, met in data["constraints_met"].items():
-        print(f"    {'✓' if met else '✗'} {constraint}")
+        # `None` : la contrainte n'est pas évaluable en l'état. Afficher « ✗ »
+        # laisserait croire à un échec mesuré, « ✓ » à un succès.
+        mark = "?" if met is None else ("✓" if met else "✗")
+        suffix = "  (non évaluable : annotation requise)" if met is None else ""
+        print(f"    {mark} {constraint}{suffix}")
 
 
 async def run(baselines: list[str], dataset_path: str, k_values: list[int]) -> None:

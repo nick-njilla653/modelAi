@@ -39,6 +39,19 @@ RUN pip install --no-cache-dir --upgrade pip && \
         torch --index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir -r requirements.txt
 
+# ── Dépendances de test (facultatives) ────────────────────────────────────────
+# L'image de service n'embarque pas pytest : les tests du projet ne pouvaient
+# donc s'exécuter ni dans le conteneur (pas de pytest) ni sur l'hôte Windows
+# (pas de structlog, pymilvus, sentence-transformers…). Construire avec
+#   docker build --build-arg INSTALL_DEV=true -t govai2-api:dev .
+# donne une image identique au service, plus de quoi exécuter la suite.
+# Par défaut l'image de production reste inchangée.
+ARG INSTALL_DEV=false
+COPY requirements-dev.txt .
+RUN if [ "$INSTALL_DEV" = "true" ]; then \
+        pip install --no-cache-dir -r requirements-dev.txt; \
+    fi
+
 # ── Code applicatif ────────────────────────────────────────────────────────────
 COPY . .
 

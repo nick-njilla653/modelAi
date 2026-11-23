@@ -34,10 +34,11 @@ from app.core.logging import get_logger
 from app.services.evaluation.generation_metrics import (
     GenerationMetrics,
     aggregate_generation_metrics,
-    citation_precision_score,
-    faithfulness_score,
-    keyword_recall_score,
+    citation_source_match,
+    context_bigram_overlap,
+    keyword_recall,
 )
+from app.services.evaluation.outcome import QueryOutcome, classify
 from app.services.evaluation.retrieval_metrics import (
     RetrievalMetrics,
     aggregate_retrieval_metrics,
@@ -62,6 +63,28 @@ def _first_relevant_rank(ranked: list[str], relevant: set[str]) -> Optional[int]
         if chunk_id in relevant:
             return rank
     return None
+
+
+def _reciprocal_ranks(report: "EvaluationReport") -> dict[str, Optional[float]]:
+    """
+    Rang réciproque par question, pour la comparaison appariée (F05).
+
+    Une question dont aucun passage pertinent n'est remonté vaut 0, non None :
+    c'est une mesure, le système a bien échoué. Une question en erreur vaut
+    None et sort de la comparaison : l'absence de mesure n'est pas un échec de
+    pertinence, et la compter zéro imputerait une panne au classement.
+    """
+    ranks: dict[str, Optional[float]] = {}
+    for record in report.per_query:
+        identifier = record.get("id")
+        if not identifier:
+            continue
+        if record.get("error"):
+            ranks[identifier] = None
+            continue
+        rank = record.get("first_relevant_rank")
+        ranks[identifier] = 1.0 / rank if rank else 0.0
+    return ranks
 
 
 @dataclass
@@ -172,7 +195,11 @@ class EvaluationService:
             baseline=baseline_id,
             mrr=round(report.retrieval.mrr, 4),
             hit_at_5=report.retrieval.hit_rate_at_k.get(5),
-            keyword_recall=round(report.generation.keyword_recall, 4) if report.generation else None,
+            keyword_recall=(
+                report.generation.keyword_recall.macro.value
+                if report.generation and report.generation.keyword_recall
+                else None
+            ),
         )
         return report
 
@@ -309,7 +336,17 @@ class EvaluationService:
                 ranked = [c.chunk_id for c in response.retrieved_chunks]
                 contexts = [c.content for c in response.retrieved_chunks]
                 sources = [c.source for c in response.retrieved_chunks]
-                refusal = not response.citations
+
+                # Action G03 : l'issue est classée en catégories disjointes.
+                # `refusal = not response.citations` confondait panne technique,
+                # corpus lacunaire et réponse non citée — trois défauts aux
+                # remèdes opposés.
+                outcome = classify(
+                    safety_flags=response.safety_flags,
+                    retrieved_count=len(response.retrieved_chunks),
+                    citation_count=len(response.citations),
+                    answer=response.answer,
+                )
 
                 retrieval_results.append({"retrieved_ids": ranked, "relevant_ids": relevant})
                 generation_results.append({
@@ -317,7 +354,7 @@ class EvaluationService:
                     "context_chunks": contexts,
                     "retrieved_source_names": sources,
                     "language": lang,
-                    "is_refusal": refusal,
+                    "outcome": outcome,
                     "gold_keywords": gold,
                 })
                 record.update({
@@ -325,10 +362,18 @@ class EvaluationService:
                     "retrieved_articles": [c.metadata.get("article_ref") or None for c in response.retrieved_chunks],
                     "answer": response.answer,
                     "cited_articles": [c.article for c in response.citations],
-                    "keyword_recall": round(keyword_recall_score(response.answer, gold), 4),
-                    "faithfulness": round(faithfulness_score(response.answer, contexts), 4),
-                    "citation_precision": round(citation_precision_score(response.answer, sources), 4),
-                    "refusal": refusal,
+                    # Noms alignés sur ce que ces grandeurs mesurent (G01) et
+                    # porteurs de leur dénominateur (P03). `null` signifie non
+                    # mesurable, jamais zéro.
+                    "keyword_recall": keyword_recall(response.answer, gold).to_dict(),
+                    "context_bigram_overlap": context_bigram_overlap(
+                        response.answer, contexts
+                    ).to_dict(),
+                    "citation_source_match": citation_source_match(
+                        response.answer, sources
+                    ).to_dict(),
+                    "outcome": outcome.value,
+                    "outcome_label": outcome.label,
                     "action_plan": response.action_plan,
                     "graph_evidence": len(response.graph_evidence),
                     "safety_flags": [f.value for f in response.safety_flags],
@@ -338,12 +383,17 @@ class EvaluationService:
                 errors += 1
                 # Aucune latence enregistrée pour un échec : un zéro ferait
                 # baisser les percentiles d'un système qui n'a pas répondu.
+                # L'issue est une panne, non une abstention : elle sort des
+                # dénominateurs de qualité et entre dans le taux d'erreur.
                 retrieval_results.append({"retrieved_ids": [], "relevant_ids": relevant})
                 generation_results.append({
                     "answer": "", "context_chunks": [], "retrieved_source_names": [],
-                    "language": lang, "is_refusal": True, "gold_keywords": gold,
+                    "language": lang, "outcome": QueryOutcome.TECHNICAL_FAILURE,
+                    "gold_keywords": gold, "error": str(exc),
                 })
                 record["error"] = str(exc)
+                record["outcome"] = QueryOutcome.TECHNICAL_FAILURE.value
+                record["outcome_label"] = QueryOutcome.TECHNICAL_FAILURE.label
                 logger.error("evaluation_query_error", baseline="B4", query=query[:60], error=str(exc))
 
             per_query.append(record)
@@ -423,6 +473,59 @@ class EvaluationService:
                 "num_queries": reports[0].num_queries if reports else 0,
                 "dataset": reports[0].dataset if reports else "",
                 "baselines": rows,
+                "comparaisons_appariees": self.compare_baselines(reports),
             }, f, ensure_ascii=False, indent=2)
         logger.info("evaluation_ablation_saved", path=str(filename))
         return filename
+
+    def compare_baselines(
+        self,
+        reports: list["EvaluationReport"],
+        margin_mrr: float = 0.02,
+    ) -> dict[str, Any]:
+        """
+        Compare chaque baseline à la précédente, par bootstrap apparié (F05).
+
+        Le rang réciproque par question est la grandeur appariée : le MRR en est
+        la moyenne, et comparer deux MRR agrégés jette l'information de
+        l'appariement. La marge par défaut est le garde-fou du plan — 0,02 de
+        MRR — et doit être fixée avant la mesure, non lue dans les données.
+
+        Les comparaisons sont faites entre baselines consécutives parce que
+        c'est la question de l'étude ablative : qu'apporte l'étape ajoutée.
+        """
+        from app.services.evaluation.comparison import compare_paired
+
+        comparisons: list[dict[str, Any]] = []
+        groups = {
+            record.get("id"): str(record.get("language") or "inconnue")
+            for report in reports
+            for record in report.per_query
+            if record.get("id")
+        }
+
+        for previous, current in zip(reports, reports[1:]):
+            comparisons.append(compare_paired(
+                metric="rang_reciproque",
+                baseline=_reciprocal_ranks(previous),
+                variant=_reciprocal_ranks(current),
+                baseline_name=previous.baseline_id,
+                variant_name=current.baseline_id,
+                margin=margin_mrr,
+                higher_is_better=True,
+                groups=groups,
+            ).to_dict())
+
+        return {
+            "method": (
+                "bootstrap apparié sur le rang réciproque par question, "
+                "10 000 rééchantillonnages, graine fixée"
+            ),
+            "margin_mrr": margin_mrr,
+            "note": (
+                "Un verdict « non_concluant » signifie que l'intervalle traverse "
+                "la marge : le jeu ne suffit pas à trancher. Sur 26 questions "
+                "c'est l'issue attendue pour des écarts modestes."
+            ),
+            "comparisons": comparisons,
+        }

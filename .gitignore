@@ -45,3 +45,35 @@ frontend/dist/
 
 # Fichiers du mémoire (LaTeX et PDF) : hors du dépôt de code
 /Projet_M2_*
+
+# ── Corpus documentaire ──────────────────────────────────────────────────────
+# Environ 2,6 Gio d'actes camerounais (572 PDF), ajoutés hors dépôt. Le dépôt
+# conserve la structure et la traçabilité — README du corpus, outils
+# d'inventaire, manifeste sous /metadata (lui-même ignoré) — mais pas les
+# fichiers eux-mêmes : ils sont publics, volumineux, et reconstituables depuis
+# leurs sources officielles.
+#
+# La règle porte sur les formats documentaires sous /docs, non sur des chemins
+# précis : les corpus arrivent dans de nouveaux dossiers au fil des livraisons
+# (ToChunks, PM, PRC, Conférence Annuelle 2025…), et une liste de chemins
+# serait à compléter à chaque fois — en découvrant l'oubli au moment du commit.
+/docs/**/*.pdf
+/docs/**/*.pptx
+/docs/**/*.ppt
+/docs/**/*.docx
+/docs/**/*.doc
+/docs/**/*.zip
+/docs/**/desktop.ini
+# Captures d'écran de la présentation : conservées, elles documentent l'interface.
+!/docs/presentation/**
+
+# ── Sorties du banc de mesure (lot L0) ───────────────────────────────────────
+# Une trace pèse une quinzaine de kio et il en naît une par requête mesurée.
+# Les traces sont des données d'expérience, à archiver avec le dossier d'essai
+# (voir docs/banc_de_mesure.md), pas à versionner avec le code.
+/storage/
+/eval/reports/recalcul_traces_*.json
+
+# ── Dossier d'audit et livrables générés ─────────────────────────────────────
+/output/
+/tmp/

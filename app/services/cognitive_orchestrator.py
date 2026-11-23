@@ -13,7 +13,17 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
+from app.core import trace_store
 from app.core.config import get_settings
+from app.core.instrumentation import (
+    RunProbe,
+    install_probe,
+    new_probe,
+    set_attributes,
+    uninstall_probe,
+    use_probe,
+)
+from app.core.instrumentation import stage as probe_stage
 from app.core.logging import get_logger
 from app.models.domain import (
     ConfidenceLevel,
@@ -125,6 +135,26 @@ _INJECTION_PATTERNS = re.compile(
 
 # ── État de l'orchestrateur ───────────────────────────────────────────────────
 
+def _streamed_generation_record(started_ms: float, duration_ms: float, tokens: int):
+    """
+    Étape « generation.llm » d'une réponse diffusée.
+
+    Construite à la main parce que la boucle de diffusion contient des `yield` :
+    un gestionnaire de contexte posé autour mesurerait aussi l'attente du
+    client. La durée est celle du producteur, le nombre de tokens celui
+    réellement émis.
+    """
+    from app.core.instrumentation import StageRecord
+
+    return StageRecord(
+        name="generation.llm",
+        started_ms=started_ms,
+        duration_ms=duration_ms,
+        depth=0,
+        detail={"stream": True, "tokens_emis": tokens},
+    )
+
+
 @dataclass
 class OrchestratorState:
     """
@@ -182,6 +212,10 @@ class OrchestratorState:
     # Métriques
     start_time: float = field(default_factory=time.perf_counter)
     step_latencies: dict[str, float] = field(default_factory=dict)
+    # Sonde F02 : durées par sous-étape, instants (TTFT), ressources. Distincte
+    # de `step_latencies`, qui ne couvre que les sept nœuds cognitifs et reste
+    # publiée dans la réponse pour compatibilité.
+    probe: Optional[RunProbe] = None
 
 
 # ── Orchestrateur principal ───────────────────────────────────────────────────
@@ -249,6 +283,7 @@ class CognitiveOrchestrator:
             QueryResponse avec réponse, citations, flags, métriques
         """
         state = OrchestratorState(request=request)
+        state.probe = new_probe(trace_id=state.trace_id, label="query")
 
         logger.info(
             "orchestrator_start",
@@ -257,45 +292,85 @@ class CognitiveOrchestrator:
             session_id=str(request.session_id),
         )
 
-        try:
-            # Cycle cognitif séquentiel (MVP sans LangGraph)
-            state = await self._percevoir(state)
-            state = await self._comprendre(state)
-            state = await self._deliberer(state)
-            state = await self._agir(state)
-            state = await self._generer(state)
-            state = await self._verifier(state)
-            state = await self._adapter(state)
-        except Exception as exc:
-            logger.error(
-                "orchestrator_pipeline_error",
+        # La sonde est installée pour toute la requête : les services appelés
+        # en profondeur (Milvus, cross-encoder, Ollama) l'y retrouvent sans
+        # qu'on la leur passe.
+        with use_probe(state.probe):
+            try:
+                # Cycle cognitif séquentiel (MVP sans LangGraph)
+                #
+                # Chaque nœud est mesuré ici, à son appel, plutôt qu'en
+                # additionnant des sous-durées : un nœud qui passe du temps hors
+                # de toute sous-étape instrumentée apparaît alors dans son
+                # propre total, et l'écart est visible au lieu d'être réparti.
+                with state.probe.stage("percevoir"):
+                    state = await self._percevoir(state)
+                with state.probe.stage("comprendre"):
+                    state = await self._comprendre(state)
+                with state.probe.stage("deliberer"):
+                    state = await self._deliberer(state)
+                with state.probe.stage("agir"):
+                    state = await self._agir(state)
+                with state.probe.stage("generer"):
+                    state = await self._generer(state)
+                with state.probe.stage("verifier"):
+                    state = await self._verifier(state)
+                with state.probe.stage("adapter"):
+                    state = await self._adapter(state)
+            except Exception as exc:
+                logger.error(
+                    "orchestrator_pipeline_error",
+                    trace_id=state.trace_id,
+                    error=str(exc),
+                    exc_info=True,
+                )
+                set_attributes(pipeline_error=f"{type(exc).__name__}: {exc}")
+                self._record_trace(state)
+                return self._build_error_response(state, exc)
+
+            # Injecter session_id, intent et plan dans la réponse finale
+            if state.response is not None:
+                state.response = state.response.model_copy(update={
+                    "session_id": state.request.session_id,
+                    "intent_detected": state.intent,
+                    "juridical_system_detected": state.request.juridical_system,
+                    "action_plan": state.action_plan,
+                    "graph_evidence": state.kg_evidence,
+                })
+
+            total_ms = (time.perf_counter() - state.start_time) * 1000
+            logger.info(
+                "orchestrator_complete",
                 trace_id=state.trace_id,
-                error=str(exc),
-                exc_info=True,
+                total_ms=round(total_ms, 2),
+                confidence=round(state.confidence_score, 3),
+                escalation=state.escalation_needed,
+                citations=len(state.response.citations) if state.response else 0,
             )
-            return self._build_error_response(state, exc)
-
-        # Injecter session_id, intent et plan dans la réponse finale
-        if state.response is not None:
-            state.response = state.response.model_copy(update={
-                "session_id": state.request.session_id,
-                "intent_detected": state.intent,
-                "juridical_system_detected": state.request.juridical_system,
-                "action_plan": state.action_plan,
-                "graph_evidence": state.kg_evidence,
-            })
-
-        total_ms = (time.perf_counter() - state.start_time) * 1000
-        logger.info(
-            "orchestrator_complete",
-            trace_id=state.trace_id,
-            total_ms=round(total_ms, 2),
-            confidence=round(state.confidence_score, 3),
-            escalation=state.escalation_needed,
-            citations=len(state.response.citations) if state.response else 0,
-        )
+            self._record_trace(state)
 
         return state.response  # type: ignore[return-value]
+
+    def _record_trace(self, state: OrchestratorState) -> None:
+        """
+        Écrit la trace F04 de la requête, si le banc est actif.
+
+        Appelée aussi sur le chemin d'erreur : une requête qui a échoué après
+        quarante secondes de reranking est précisément celle dont on veut
+        garder la trace, et c'est elle qui disparaissait des mesures.
+        """
+        # `finished` garde l'idempotence : le chemin diffusé appelle cette
+        # méthode à son terme normal, et de nouveau depuis le `finally` qui
+        # couvre l'abandon du client.
+        if state.probe is None or state.probe.finished:
+            return
+        try:
+            report = state.probe.finish()
+            trace_store.record(
+                state, report, manifest_fingerprint=trace_store.load_manifest_fingerprint()
+            )
+        except Exception as exc:
+            logger.warning("trace_record_failed", trace_id=state.trace_id, error=str(exc))
 
     async def process_stream(self, request: QueryRequest):
         """
@@ -313,8 +388,36 @@ class CognitiveOrchestrator:
         sont les références réellement écrites qui déterminent les sources.
         L'ancien chemin streaming court-circuitait l'orchestrateur — ni routage,
         ni reranking, ni citations, ni persistance de session.
+
+        La sonde de mesure est créée et refermée ici, autour du générateur
+        interne, afin que le `finally` couvre aussi l'abandon par le client.
+        Une réponse demande plusieurs minutes sur cette machine : fermer
+        l'onglet en cours de route est le cas courant, non l'exception. Sans
+        cette garantie, le fil d'échantillonnage des ressources survivrait à la
+        requête et s'accumulerait à chaque connexion abandonnée.
         """
         state = OrchestratorState(request=request)
+        state.probe = new_probe(trace_id=state.trace_id, label="query_stream")
+        probe_token = install_probe(state.probe)
+        delivered = False
+        try:
+            async for event in self._stream_events(request, state):
+                yield event
+            delivered = True
+        finally:
+            uninstall_probe(probe_token)
+            if not delivered:
+                # Le client s'est détaché avant le dernier événement. La trace
+                # est conservée et marquée : une latence tronquée par un abandon
+                # n'est pas une latence de réponse.
+                state.probe.set(stream_interrompu=True)
+            self._record_trace(state)
+
+    async def _stream_events(self, request: QueryRequest, state: OrchestratorState):
+        """
+        Corps du cycle diffusé. La sonde est déjà installée par
+        `process_stream`, qui en garantit la fermeture.
+        """
         logger.info(
             "orchestrator_stream_start",
             trace_id=state.trace_id,
@@ -326,9 +429,12 @@ class CognitiveOrchestrator:
         # Sans ces jalons, l'interface reste muette et paraît figée.
         try:
             yield {"type": "stage", "stage": "analyzing", "label": "Analyse de la question"}
-            state = await self._percevoir(state)
-            state = await self._comprendre(state)
-            state = await self._deliberer(state)
+            with state.probe.stage("percevoir"):
+                state = await self._percevoir(state)
+            with state.probe.stage("comprendre"):
+                state = await self._comprendre(state)
+            with state.probe.stage("deliberer"):
+                state = await self._deliberer(state)
 
             if "STRUCTURAL_SURVEY" in state.action_plan:
                 yield {
@@ -350,12 +456,14 @@ class CognitiveOrchestrator:
                     "label": "Consultation des sources officielles en ligne",
                 }
 
-            state = await self._agir(state)
+            with state.probe.stage("agir"):
+                state = await self._agir(state)
         except Exception as exc:
             logger.error(
                 "orchestrator_stream_prepare_failed",
                 trace_id=state.trace_id, error=str(exc), exc_info=True,
             )
+            set_attributes(pipeline_error=f"{type(exc).__name__}: {exc}")
             yield {"type": "error", "message": f"Erreur de préparation : {exc}"}
             return
 
@@ -373,7 +481,8 @@ class CognitiveOrchestrator:
         # Refus et bavardage : la réponse est déterministe, aucun appel au modèle.
         direct_plans = ("REFUSE_INJECTION", "REFUSE_OUT_OF_SCOPE", "ANSWER_CHITCHAT")
         if any(plan in state.action_plan for plan in direct_plans):
-            state = await self._generer(state)
+            with state.probe.stage("generer"):
+                state = await self._generer(state)
             answer = state.response.answer if state.response else ""
             yield {"type": "token", "v": answer}
             yield {
@@ -392,6 +501,10 @@ class CognitiveOrchestrator:
             insufficient = generation_service._build_insufficient_response(
                 request.query, state.language, state.retrieval_score, "no_chunks"
             )
+            # Trace conservée : une abstention faute de passages est un
+            # résultat mesurable (courbe risque-couverture), pas un non-cas.
+            state.response = insufficient
+            set_attributes(abstention="aucun passage recupere")
             yield {"type": "token", "v": insufficient.answer}
             yield {
                 "type": "done",
@@ -411,6 +524,7 @@ class CognitiveOrchestrator:
         yield {"type": "stage", "stage": "generating", "label": "Rédaction de la réponse"}
 
         pieces: list[str] = []
+        generation_started = state.probe.elapsed_ms
         try:
             async for token in generation_service.generate_stream(
                 query=request.query,
@@ -428,8 +542,23 @@ class CognitiveOrchestrator:
                 "orchestrator_stream_generation_failed",
                 trace_id=state.trace_id, error=str(exc), exc_info=True,
             )
+            set_attributes(
+                generation_error=f"{type(exc).__name__}: {exc}",
+                generation_tokens_avant_echec=len(pieces),
+            )
             yield {"type": "error", "message": f"Erreur de génération : {exc}"}
             return
+
+        # La génération diffusée ne peut pas être enveloppée dans
+        # `probe.stage()` : son corps contient des `yield`, et un gestionnaire
+        # de contexte qui les franchirait mesurerait aussi le temps que le
+        # client met à consommer les tokens. La durée est donc reconstituée
+        # depuis les instants relevés.
+        state.probe.stages.append(_streamed_generation_record(
+            started_ms=generation_started,
+            duration_ms=state.probe.elapsed_ms - generation_started,
+            tokens=len(pieces),
+        ))
 
         answer = "".join(pieces)
 
@@ -473,8 +602,10 @@ class CognitiveOrchestrator:
         )
 
         try:
-            state = await self._verifier(state)
-            state = await self._adapter(state)
+            with state.probe.stage("verifier"):
+                state = await self._verifier(state)
+            with state.probe.stage("adapter"):
+                state = await self._adapter(state)
         except Exception as exc:
             logger.warning("orchestrator_stream_postprocess_failed", error=str(exc))
 
@@ -703,7 +834,8 @@ class CognitiveOrchestrator:
             return state
 
         if "STRUCTURAL_SURVEY" in state.action_plan:
-            state = await self._execute_structural_survey(state)
+            with probe_stage("survey.outline"):
+                state = await self._execute_structural_survey(state)
             state.step_latencies["agir"] = (time.perf_counter() - t0) * 1000
             return state
 
@@ -711,7 +843,9 @@ class CognitiveOrchestrator:
             state = await self._execute_hybrid_rag(state)
 
         if "KNOWLEDGE_GRAPH" in state.action_plan:
-            state = await self._execute_knowledge_graph(state)
+            with probe_stage("graph.enrich") as measured:
+                state = await self._execute_knowledge_graph(state)
+                measured["preuves"] = len(state.kg_evidence)
 
         # Web search : forcée par la requête, ou déclenchée si la confiance
         # documentaire est trop basse après retrieval (Sprint 3).
@@ -719,7 +853,9 @@ class CognitiveOrchestrator:
             "WEB_SEARCH_IF_LOW_CONFIDENCE" in state.action_plan
             and state.retrieval_score < self.settings.escalation_threshold
         ):
-            state = await self._execute_web_search(state)
+            with probe_stage("web.search") as measured:
+                state = await self._execute_web_search(state)
+                measured["resultats"] = len(state.web_results)
 
         state.step_latencies["agir"] = (time.perf_counter() - t0) * 1000
         logger.debug(
@@ -743,7 +879,9 @@ class CognitiveOrchestrator:
             # Les pièces jointes de la conversation passent devant : quand
             # l'utilisateur attache un document et pose une question, c'est de
             # CE document qu'il parle, pas du corpus général.
-            session_chunks = await self._retrieve_session_documents(state)
+            with probe_stage("session_documents.retrieve") as measured:
+                session_chunks = await self._retrieve_session_documents(state)
+                measured["passages"] = len(session_chunks)
             if session_chunks:
                 budget = self.settings.retrieval_final_top_k
                 chunks = (session_chunks + chunks)[:max(budget, len(session_chunks))]
@@ -904,6 +1042,7 @@ class CognitiveOrchestrator:
         try:
             kg_svc = self._get_kg_service()
             if kg_svc is None:
+                set_attributes(graph_failed="service de graphe indisponible")
                 return state
 
             # Le graphe s'exécute après le retrieval : les passages retrouvés
@@ -922,6 +1061,17 @@ class CognitiveOrchestrator:
             state.kg_context_str = kg_svc.kg_context_to_prompt_str(ctx, state.language.value)
             state.kg_evidence = kg_svc.kg_context_to_evidence(ctx)
 
+            # Comptés séparément : un appel au graphe qui aboutit sans produire
+            # de preuve utile n'est pas un succès (essai E5), et seul le détail
+            # permet de le dire.
+            set_attributes(
+                graph_articles=len(ctx.articles),
+                graph_institutions=len(ctx.institutions),
+                graph_seed_articles=len(article_ids),
+                graph_divergences=len(ctx.bijuridical_divergences),
+                graph_evidence=len(state.kg_evidence),
+            )
+
             logger.debug(
                 "knowledge_graph_done",
                 trace_id=state.trace_id,
@@ -932,6 +1082,7 @@ class CognitiveOrchestrator:
             )
         except Exception as exc:
             logger.warning("knowledge_graph_failed", error=str(exc))
+            set_attributes(graph_failed=f"{type(exc).__name__}: {exc}")
 
         return state
 
@@ -954,8 +1105,17 @@ class CognitiveOrchestrator:
 
         if outcome.error:
             state.warnings.append(outcome.error)
+            set_attributes(web_failed=outcome.error)
             logger.warning("web_search_error", trace_id=state.trace_id, error=outcome.error)
             return state
+
+        set_attributes(
+            web_kept=len(outcome.results),
+            web_discarded=outcome.discarded,
+            web_institutions=[
+                s.acronym for s in (outcome.routing.sources if outcome.routing else [])
+            ],
+        )
 
         if not outcome.found:
             institutions = ", ".join(s.acronym for s in (outcome.routing.sources if outcome.routing else []))

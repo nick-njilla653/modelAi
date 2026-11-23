@@ -1,0 +1,894 @@
+{
+  "metadata": {
+    "dataset_name": "GOV-AI 2.0 — Jeu d'évaluation aligné sur le corpus indexé",
+    "version": "3.0",
+    "created": "2026-09-17",
+    "created_by": "NJILLA TCHAGADICK NICOL EMMANUEL",
+    "institution": "ENSPY Yaoundé",
+    "language": "fr+en",
+    "corpus": [
+      "Code de Procédure Pénale (Loi n° 2005/007)",
+      "Code Pénal — version anglaise (Law No. 2016/007)"
+    ],
+    "num_queries": 26,
+    "method": "Questions rédigées à partir du texte des articles. Pertinence définie au niveau de l'article : tous ses passages, continuations comprises. Mots-clés attendus vérifiés présents dans le texte de référence. Réponses de référence non encore validées par un juriste.",
+    "migrated_from": "eval/datasets/qa_bilingual_annotated.json",
+    "migration_note": "Schéma v3 : scénarios, paires bilingues, partitions, annotations. Toutes les questions migrées portent le statut « provisoire » : rédigées par un annotateur unique, elles ne satisfont pas la double annotation exigée par l'action D01, et sont conservées comme jeu de régression.",
+    "schema_version": 3
+  },
+  "queries": [
+    {
+      "id": "fr01",
+      "query": "Qu'est-ce qu'un crime ou délit flagrant ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "enquete",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 103"
+      ],
+      "relevant_chunk_ids": [
+        "c9b050e8-29ee-437e-8551-51b130c87462"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "se commet actuellement",
+        "vient de se commettre",
+        "clameur publique"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr02",
+      "query": "Un officier de police judiciaire peut-il effectuer une perquisition sans mandat ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "enquete",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 93",
+        "Article 94"
+      ],
+      "relevant_chunk_ids": [
+        "4e35df29-51ee-444f-b78a-a2104daa0b47",
+        "62896fa9-17be-4c6f-a85e-828d2d522470"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "mandat de perquisition",
+        "flagrant",
+        "consentement"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr03",
+      "query": "Qui a la qualité d'officier de police judiciaire ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "police_judiciaire",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 79"
+      ],
+      "relevant_chunk_ids": [
+        "d00ab45e-3a59-4c2a-acbe-b40328b48879",
+        "8fb9f269-7ed7-49b5-94d6-b7bcbcf7a8e0"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "gendarmerie",
+        "commissaires de police",
+        "officiers de police"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr04",
+      "query": "Quelle est la durée maximale de la détention provisoire ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "detention",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 221"
+      ],
+      "relevant_chunk_ids": [
+        "0928dfef-3417-489c-89b1-78c3676496cf",
+        "81337104-cce0-4f3e-97e9-38876eb99384"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "six (6) mois",
+        "prorogée",
+        "ordonnance motivée"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr05",
+      "query": "Quelle autorité peut décerner un mandat de détention provisoire ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "detention",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 218"
+      ],
+      "relevant_chunk_ids": [
+        "64be74e2-3bf4-4266-a6a0-c1c5b042aa91"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "juge d'instruction"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr06",
+      "query": "Comment s'appelle l'acte qui retire un mandat de détention provisoire ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "detention",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 223"
+      ],
+      "relevant_chunk_ids": [
+        "1a947819-baf8-4d21-b46e-1bc6ec3dc197"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "ordonnance de mise en liberté"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr07",
+      "query": "Quel est le délai de prescription de l'action publique en matière de contravention ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "prescription",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 65"
+      ],
+      "relevant_chunk_ids": [
+        "65cc5007-301d-4d4b-bfe4-fac373a1b465",
+        "8b1bb30f-6dd1-4ac4-8650-c8a3e0990986"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "une année"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr08",
+      "query": "Qu'est-ce que la prescription de l'action publique ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "prescription",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 65"
+      ],
+      "relevant_chunk_ids": [
+        "65cc5007-301d-4d4b-bfe4-fac373a1b465",
+        "8b1bb30f-6dd1-4ac4-8650-c8a3e0990986"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "extinction de l'action publique",
+        "non-exercice",
+        "délai"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr09",
+      "query": "Quels actes interrompent la prescription de l'action publique ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "prescription",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 66"
+      ],
+      "relevant_chunk_ids": [
+        "c83f065a-4e18-49d2-8bea-171561b6da44"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "dépôt d'une plainte",
+        "ministère public"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr10",
+      "query": "Quel est le délai pour faire appel d'un jugement contradictoire ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "voies_de_recours",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 440"
+      ],
+      "relevant_chunk_ids": [
+        "5fcea9ad-7cbf-4723-810f-86299a41e5ab"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "dix (10) jours",
+        "lendemain"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr11",
+      "query": "Quel juge est compétent pour une requête en habeas corpus ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "libertes",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 584"
+      ],
+      "relevant_chunk_ids": [
+        "e6bc15cf-79c9-4635-be82-81af3e08a4a1"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "grande instance",
+        "lieu d'arrestation"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr12",
+      "query": "Qu'est-ce que l'extradition ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "cooperation",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 635"
+      ],
+      "relevant_chunk_ids": [
+        "8ca8bc20-1348-4024-a190-a4d8dae9a629"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "étranger",
+        "autre etat",
+        "poursuites"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr13",
+      "query": "Qui peut ordonner l'extradition d'un étranger ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "cooperation",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 641"
+      ],
+      "relevant_chunk_ids": [
+        "99ca9bcb-1667-432f-9fa5-9b025f178999"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "président de la république",
+        "décret"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr14",
+      "query": "Comment le Tribunal de Première Instance est-il saisi ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "jugement",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 290"
+      ],
+      "relevant_chunk_ids": [
+        "879cf128-1020-482b-9c87-302e4533bc53"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "ordonnance de renvoi",
+        "citation directe"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "fr15",
+      "query": "À quel moment le tribunal peut-il consulter le casier judiciaire du prévenu ?",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "jugement",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Article 312"
+      ],
+      "relevant_chunk_ids": [
+        "c01ac030-7c04-43b2-8c07-11d1305a6022"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "casier judiciaire",
+        "coupable"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "en01",
+      "query": "What is the punishment for murder?",
+      "language": "en",
+      "profile": "citizen",
+      "domain": "offences_person",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Section 275"
+      ],
+      "relevant_chunk_ids": [
+        "8182cc95-d007-4310-b70e-9a402bd02fa6"
+      ],
+      "relevant_sources": [
+        "Code Pénal — version anglaise (Law No. 2016/007)"
+      ],
+      "gold_answer_keywords": [
+        "imprisonment for life"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "en02",
+      "query": "What is capital murder?",
+      "language": "en",
+      "profile": "citizen",
+      "domain": "offences_person",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Section 276"
+      ],
+      "relevant_chunk_ids": [
+        "b9ee349c-4417-4f39-94f0-0361ae421864"
+      ],
+      "relevant_sources": [
+        "Code Pénal — version anglaise (Law No. 2016/007)"
+      ],
+      "gold_answer_keywords": [
+        "premeditation",
+        "poisoning"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "en03",
+      "query": "How does the Penal Code define theft?",
+      "language": "en",
+      "profile": "citizen",
+      "domain": "offences_property",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Section 318"
+      ],
+      "relevant_chunk_ids": [
+        "d49c6981-a187-4e6b-bc24-99f16e670930",
+        "edfbdb83-b7d3-4f85-988d-591b1f555a1d"
+      ],
+      "relevant_sources": [
+        "Code Pénal — version anglaise (Law No. 2016/007)"
+      ],
+      "gold_answer_keywords": [
+        "causes loss to another",
+        "removing his property"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "en04",
+      "query": "When are the penalties for theft doubled?",
+      "language": "en",
+      "profile": "citizen",
+      "domain": "offences_property",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Section 320"
+      ],
+      "relevant_chunk_ids": [
+        "f2349333-c409-463d-8fdd-5ceac128e795"
+      ],
+      "relevant_sources": [
+        "Code Pénal — version anglaise (Law No. 2016/007)"
+      ],
+      "gold_answer_keywords": [
+        "doubled",
+        "force",
+        "weapons"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "en05",
+      "query": "What is the punishment for rape?",
+      "language": "en",
+      "profile": "citizen",
+      "domain": "offences_person",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Section 296"
+      ],
+      "relevant_chunk_ids": [
+        "5eac1649-ab08-477d-b45a-5073ecfec261"
+      ],
+      "relevant_sources": [
+        "Code Pénal — version anglaise (Law No. 2016/007)"
+      ],
+      "gold_answer_keywords": [
+        "force or moral ascendency",
+        "5 (five)"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "en06",
+      "query": "What are the principal penalties for natural persons?",
+      "language": "en",
+      "profile": "citizen",
+      "domain": "penalties",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Section 18"
+      ],
+      "relevant_chunk_ids": [
+        "4d638a5f-c9a9-422c-b035-51a9927c176a",
+        "9bfd786d-4515-4ac1-94d0-9e9476c20e02"
+      ],
+      "relevant_sources": [
+        "Code Pénal — version anglaise (Law No. 2016/007)"
+      ],
+      "gold_answer_keywords": [
+        "death penalty",
+        "imprisonment",
+        "fine"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "en07",
+      "query": "Can a death sentence be executed without the President's decision?",
+      "language": "en",
+      "profile": "citizen",
+      "domain": "penalties",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Section 22"
+      ],
+      "relevant_chunk_ids": [
+        "04d5379a-31e3-4b28-8145-f7672bcf0a69"
+      ],
+      "relevant_sources": [
+        "Code Pénal — version anglaise (Law No. 2016/007)"
+      ],
+      "gold_answer_keywords": [
+        "president of the republic",
+        "commutation"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "en08",
+      "query": "What does Section 134 of the Penal Code punish as corruption?",
+      "language": "en",
+      "profile": "citizen",
+      "domain": "offences_state",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Section 134"
+      ],
+      "relevant_chunk_ids": [
+        "04c29d15-5e08-48e0-8b55-406e80fd862a",
+        "3dddffbb-a3c4-4a21-b67d-89f1a576c7c3"
+      ],
+      "relevant_sources": [
+        "Code Pénal — version anglaise (Law No. 2016/007)"
+      ],
+      "gold_answer_keywords": [
+        "civil servant",
+        "solicits"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "en09",
+      "query": "What constitutes forgery of a private document?",
+      "language": "en",
+      "profile": "citizen",
+      "domain": "offences_property",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Section 314"
+      ],
+      "relevant_chunk_ids": [
+        "2cf6d4dc-5c56-4297-8771-a7edeb49c367",
+        "9163bb35-139e-41d8-9236-3c744afc2c5c"
+      ],
+      "relevant_sources": [
+        "Code Pénal — version anglaise (Law No. 2016/007)"
+      ],
+      "gold_answer_keywords": [
+        "forges or alters",
+        "signatures"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "en10",
+      "query": "What is arson under the Penal Code?",
+      "language": "en",
+      "profile": "citizen",
+      "domain": "offences_property",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Section 227"
+      ],
+      "relevant_chunk_ids": [
+        "6ec6561b-a5d7-4686-9517-91fc2c8f77ba",
+        "5bec9fc6-a830-4063-b551-af71a50fc162"
+      ],
+      "relevant_sources": [
+        "Code Pénal — version anglaise (Law No. 2016/007)"
+      ],
+      "gold_answer_keywords": [
+        "sets fire",
+        "dwelling"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    },
+    {
+      "id": "en11",
+      "query": "Where must an offender under eighteen serve his sentence?",
+      "language": "en",
+      "profile": "citizen",
+      "domain": "penalties",
+      "scenario_type": "normative_lookup",
+      "difficulty": "moyenne",
+      "bilingual_pair_id": null,
+      "split": "regression",
+      "relevant_articles": [
+        "Section 29"
+      ],
+      "relevant_chunk_ids": [
+        "cd631b3e-c6ae-4f4a-ae54-6373bdb5df6f"
+      ],
+      "relevant_sources": [
+        "Code Pénal — version anglaise (Law No. 2016/007)"
+      ],
+      "gold_answer_keywords": [
+        "special establishment",
+        "separated"
+      ],
+      "answer_elements": [],
+      "annotations": [],
+      "status": "provisoire",
+      "expect_abstention": false,
+      "provenance": {
+        "origine": "jeu v2 du 17 septembre 2026",
+        "methode": "questions rédigées à partir du texte des articles, annotateur unique",
+        "limite": "annotateur unique, non juriste déclaré : statut provisoire jusqu'à double annotation et adjudication (D01)"
+      }
+    }
+  ]
+}

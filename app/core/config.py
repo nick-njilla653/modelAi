@@ -143,6 +143,25 @@ class Settings(BaseSettings):
     eval_reports_path: str = "./eval/reports"
     eval_top_k_values: str = "1,3,5,10"
 
+    # ── Banc de mesure (lot L0 : F02 et F04) ──────────────────────────────────
+    # Désactivé par défaut : l'instrumentation fine coûte un fil
+    # d'échantillonnage par requête et une écriture de trace, acceptables sur un
+    # banc, pas en service courant. Le profil `docker-compose.bench.yml` les
+    # active.
+    #
+    # F02 — relevé des ressources pendant la requête.
+    bench_resource_sampling: bool = False
+    bench_sample_interval_ms: int = 250
+    # F04 — écriture d'une trace recalculable par requête.
+    bench_trace_enabled: bool = False
+    bench_trace_path: str = "./storage/traces"
+    #: Nombre de caractères de contexte conservés par passage dans la trace.
+    #: Zéro conserve le passage entier — nécessaire pour recalculer un score de
+    #: groundedness hors ligne, coûteux en espace.
+    bench_trace_context_chars: int = 0
+    #: Étiquette de la campagne, reportée dans chaque trace pour les regrouper.
+    bench_run_label: str = ""
+
     # ── Logging ───────────────────────────────────────────────────────────────
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_format: Literal["json", "text"] = "json"
@@ -181,6 +200,7 @@ class Settings(BaseSettings):
             self.documents_path,
             self.ocr_cache_path,
             self.model_cache_path,
+            self.bench_trace_path,
         ]:
             Path(path_str).mkdir(parents=True, exist_ok=True)
         Path("./logs").mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "dataset_name": "Controle L1 — une question",
+    "version": "2.0",
+    "created": "2026-09-17",
+    "created_by": "NJILLA TCHAGADICK NICOL EMMANUEL",
+    "institution": "ENSPY Yaoundé",
+    "language": "fr+en",
+    "corpus": [
+      "Code de Procédure Pénale (Loi n° 2005/007)",
+      "Code Pénal — version anglaise (Law No. 2016/007)"
+    ],
+    "num_queries": 1,
+    "method": "Questions rédigées à partir du texte des articles. Pertinence définie au niveau de l'article : tous ses passages, continuations comprises. Mots-clés attendus vérifiés présents dans le texte de référence. Réponses de référence non encore validées par un juriste."
+  },
+  "queries": [
+    {
+      "id": "fr01",
+      "language": "fr",
+      "profile": "citizen",
+      "domain": "enquete",
+      "query": "Qu'est-ce qu'un crime ou délit flagrant ?",
+      "relevant_articles": [
+        "Article 103"
+      ],
+      "relevant_chunk_ids": [
+        "c9b050e8-29ee-437e-8551-51b130c87462"
+      ],
+      "relevant_sources": [
+        "Code de Procédure Pénale (Loi n° 2005/007)"
+      ],
+      "gold_answer_keywords": [
+        "se commet actuellement",
+        "vient de se commettre",
+        "clameur publique"
+      ]
+    }
+  ]
+}

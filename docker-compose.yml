@@ -69,7 +69,16 @@ services:
       - .:/app
       - govai_storage:/app/storage
       - govai_logs:/app/logs
-      - govai_eval:/app/eval
+      # `eval/` est monté depuis l'hôte, non dans un volume nommé.
+      #
+      # Avec un volume nommé, `eval/` vu du conteneur n'était pas le dossier de
+      # l'hôte : tout rapport ou jeu de questions écrit par `docker exec`
+      # atterrissait dans le volume et restait invisible dans l'éditeur, le
+      # dépôt et les sauvegardes. Il fallait un `docker cp` pour le récupérer —
+      # et s'en souvenir. Les jeux de questions annotés étant le livrable le
+      # plus coûteux à reconstituer (action D01 : deux juristes), ils doivent
+      # vivre dans l'arborescence versionnée.
+      - ./eval:/app/eval
     depends_on:
       postgres:
         condition: service_healthy
@@ -345,6 +354,11 @@ volumes:
   neo4j_logs:
   govai_storage:
   govai_logs:
+  # `govai_eval` n'est plus monté : `eval/` est désormais lié au dossier de
+  # l'hôte. La déclaration est conservée le temps de s'assurer que le volume ne
+  # retient rien d'unique — il a été comparé au dossier de l'hôte le
+  # 22 novembre 2026, sans écart — puis elle pourra être supprimée avec
+  # `docker volume rm govai2-sprint3_govai_eval`.
   govai_eval:
 
 # ── Réseau isolé ─────────────────────────────────────────────────────────────

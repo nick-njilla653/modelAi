@@ -179,14 +179,29 @@ n'y est pas.
 
 ## 5. Traçabilité
 
-| Fichier | Rôle |
-| --- | --- |
-| `metadata/corpus/manifest_corpus.json` | un enregistrement par fichier : empreinte, pages, caractères/page, type, domaine, numéro, date, langue, décision, destination, provenance, origine OCR, conflits |
-| `metadata/corpus/manifest_corpus.csv` | même contenu, ouvrable dans un tableur |
-| `metadata/corpus/rapport_inventaire.md` | synthèse, mesures d'OCR et anomalies |
-| `metadata/corpus/journaux/classement_*.json` | opérations de déplacement, annulables |
-| `metadata/corpus/identity_ledger.json` | empreinte → nom d'origine du fichier |
-| `storage/ocr_cache/corpus_heads/` | texte reconnu, indexé par empreinte de page |
+| Fichier | Rôle | Versionné |
+| --- | --- | --- |
+| `metadata/corpus/identity_ledger.json` | empreinte → nom d'origine du fichier | oui |
+| `metadata/corpus/journaux/classement_*.json` | opérations de déplacement, annulables | oui |
+| `metadata/corpus/rapport_inventaire.md` | synthèse, mesures d'OCR et anomalies | oui |
+| `metadata/corpus/manifest_corpus.json` | un enregistrement par fichier : empreinte, pages, caractères/page, type, domaine, numéro, date, langue, décision, destination, provenance, origine OCR, conflits | non |
+| `metadata/corpus/manifest_corpus.csv` | même contenu, ouvrable dans un tableur | non |
+| `storage/ocr_cache/corpus_heads/` | texte reconnu, indexé par empreinte de page | non |
+
+Les trois premières pièces sont dans le dépôt parce qu'elles ne sont **pas**
+reconstituables : les PDF sont hors dépôt et déjà renommés, si bien que les
+547 noms reçus n'existent plus ailleurs que dans le registre et les journaux
+dont il se reconstitue. Les perdre rendrait l'identité du corpus
+irrécupérable, et le prochain inventaire la redégraderait — 87 numéros et
+123 dates sur un essai (voir plus bas, « le registre d'identité »). Le manifeste, lui, se déduit du corpus et du
+registre, et ses 1,3 Mio sont réécrits intégralement à chaque inventaire.
+
+Les chemins consignés dans les journaux sont relatifs à la racine du dépôt.
+Ils étaient absolus jusqu'à leur versionnement : un journal portait alors le
+nom de session de la machine qui avait classé, et n'était rejouable que sur
+elle. Les journaux déjà écrits se convertissent :
+
+    python scripts/corpus/organize_corpus.py --relocaliser-journaux --apply
 
 Revenir à l'état antérieur :
 

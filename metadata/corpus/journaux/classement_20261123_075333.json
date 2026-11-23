@@ -1,0 +1,265 @@
+{
+  "executed_at": "2026-11-23T07:53:33.823121+00:00",
+  "manifest": "metadata/corpus/manifest_corpus.json",
+  "operation_count": 43,
+  "operations": [
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/01_constitution/autre/constitution-201713441pm-2017-12-28-r-republique-du-cameroun-paix-travall-patrie-o-3-m-0-ul-o-m-tj-o-n-m-z.pdf",
+      "destination": "docs/corpus/07_decret/autre/decret-201713441pm-2017-12-28-r-republique-du-cameroun-paix-travall-patrie-o-3-m-0-ul-o-m-tj-o-n-m-z.pdf",
+      "sha256": "6e42aca806cf72e023064e6efc779318e688d6d35b752317a7e6d245fe3464e5"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/01_constitution/decentralisation/constitution-20181573-2018-03-05-portant-incorporation-au-domaine-prive-de-l-etat-de-terrains-v-0-neces.pdf",
+      "destination": "docs/corpus/07_decret/decentralisation/decret-20181573-2018-03-05-portant-incorporation-au-domaine-prive-de-l-etat-de-terrains-v-0-neces.pdf",
+      "sha256": "d77d5c7cba9ab27cdc9ec6e06de59ea5ef248fb298f704efc95d8460637e5d7d"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/01_constitution/relations_internationales/constitution-2022310-2009-12-16-republic-of-cameroon-peace-work-fatherland-1-t-ri-t-v-i-l-1-i-1-j-1-1-fr-en.pdf",
+      "destination": "docs/corpus/07_decret/relations_internationales/decret-2022310-2009-12-16-republic-of-cameroon-peace-work-fatherland-1-t-ri-t-v-i-l-1-i-1-j-1-1-fr-en.pdf",
+      "sha256": "aae0ec872bd4e687c5d4beb4030905d72b4214593a89f3a9a9a138a6434e6a47"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/07_decret/relations_internationales/decret-1027for-2023-11-08-republic-of-cameroon-2023-502-decree-no-of-peace-work-fatherland-0-8-n-fr-en.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/3c458a576457_decret-1027for-2023-11-08-republic-of-cameroon-2023-502-decree-no-of-peace-work-fatherland-0-8-n-fr-en.pdf",
+      "sha256": "3c458a5764571ba86ad72a7cf61f82cf7deaf387cd494f7c86f0601521900807"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_a_ocriser/01_constitution/relations_internationales/constitution-2018794-2018-12-18-republic-of-cameroon-peace-work-fatherland-decree-no-u-of-fu-eg-2u18-t-fr-en.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/relations_internationales/decret-2018794-2018-12-18-republic-of-cameroon-peace-work-fatherland-decree-no-u-of-fu-eg-2u18-t-fr-en.pdf",
+      "sha256": "5aba0442b56d306756ed903f4ffaa10fdeab8a735ebd01f9e8c0bfffed66d92f"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_a_ocriser/08_arrete/decentralisation/arrete-republic-of-cameroon-peace-work-fatherland-order-no-0000-05-a-minddeve-fr-en.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/805c7b4ddecd_arrete-republic-of-cameroon-peace-work-fatherland-order-no-0000-05-a-minddeve-fr-en.pdf",
+      "sha256": "805c7b4ddecd62c5cb878f71c071f976087c60d0a87bd4b9a24fbe0ddaf4c286"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/04d511f32ba5_decret-to-lay-down-conditions-for-discharge-of-the-duties-of-public-independe-fr-en.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/04d511f32ba5_04d511f32ba5_decret-to-lay-down-conditions-for-discharge-of-the-duties-of-public-independe-fr-en.pdf",
+      "sha256": "04d511f32ba5ddbfc83e66bd7978ad94065fb6aa935c11490aea155e5eb1a21b"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/0a1b1acce4a6_0a1b1acce4a6_0a1b1acce4a6_0a1b1acce4a6_201902024122019_fr (1).pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/0a1b1acce4a6_0a1b1acce4a6_0a1b1acce4a6_0a1b1acce4a6_0a1b1acce4a6_201902024122019_fr (1).pdf",
+      "sha256": "0a1b1acce4a6323740a0de1602782ee1d493eae2bbac5c44b2dc9c4995542462"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/15a85800d2ae_decret-to-lay-down-the-standard-organization-y-legislative-and-stabyfory-mar-fr-en.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/15a85800d2ae_15a85800d2ae_decret-to-lay-down-the-standard-organization-y-legislative-and-stabyfory-mar-fr-en.pdf",
+      "sha256": "15a85800d2ae7500fb8f2bf823001739850369265848dad315404f1548f71e4b"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/3277d40c000d_3277d40c000d_3277d40c000d_3277d40c000d_Scan-Arrete-000005-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/3277d40c000d_3277d40c000d_3277d40c000d_3277d40c000d_3277d40c000d_Scan-Arrete-000005-1.pdf",
+      "sha256": "3277d40c000d99c1baaec2081d378f0d479712c1132a07fd5df2e90ee07f7627"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/36f587cfaf87_36f587cfaf87_36f587cfaf87_Law No. 2024_016 of 23 December 2024 organize the Civil Registration system in Cameroon.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/36f587cfaf87_36f587cfaf87_36f587cfaf87_36f587cfaf87_Law No. 2024_016 of 23 December 2024 organize the Civil Registration system in Cameroon.pdf",
+      "sha256": "36f587cfaf8722ae1c071a9b943cc65df99162b9509b9f336417917f723a3c6c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/3acbd7f15995_3acbd7f15995_3acbd7f15995_3acbd7f15995_Scan-Arrete-000004-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/3acbd7f15995_3acbd7f15995_3acbd7f15995_3acbd7f15995_3acbd7f15995_Scan-Arrete-000004-1.pdf",
+      "sha256": "3acbd7f159952affe2ef89b87f2ff83c29836bd16a191b60ce124a5ba5c93f53"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/3c7dd2e9310a_3c7dd2e9310a_3c7dd2e9310a_3c7dd2e9310a_Scan-000004-Anglais-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/3c7dd2e9310a_3c7dd2e9310a_3c7dd2e9310a_3c7dd2e9310a_3c7dd2e9310a_Scan-000004-Anglais-1.pdf",
+      "sha256": "3c7dd2e9310a268cf5e7f799d1d2504881cec06657b66419c8ac36cd78aeaabc"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/465a557a2ffb_465a557a2ffb_465a557a2ffb_465a557a2ffb_Scan-Arrete-000003-Anglais-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/465a557a2ffb_465a557a2ffb_465a557a2ffb_465a557a2ffb_465a557a2ffb_Scan-Arrete-000003-Anglais-1.pdf",
+      "sha256": "465a557a2ffb8c184a9a09a1b9bb935c029a90752c25b3e27026e300ed4ef318"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/5b2ef75364a0_constitution-96-o6pu-1972-06-02-portant-revision-de-la-constitution-du-02-juin-1972-l-assemblee-nation.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/5b2ef75364a0_5b2ef75364a0_constitution-96-o6pu-1972-06-02-portant-revision-de-la-constitution-du-02-juin-1972-l-assemblee-nation.pdf",
+      "sha256": "5b2ef75364a00950120145c21091ce6acd0ea1ff81ac810aebcfafeefcd7d095"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/61a307841a54_decret-republic-of-cameroon-peace-work-fatherland-1023-503-decree-no-of-0-8-n-fr-en.pdf",
+      "destination": "docs/corpus/07_decret/relations_internationales/decret-1027for-2023-11-08-republic-of-cameroon-peace-work-fatherland-1023-503-decree-no-of-0-8-n-fr-en.pdf",
+      "sha256": "61a307841a54e2e9cdf6d39199f185b4f6d2c47482c4c56e61fb562829aee4d8"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/64733ee15821_decret-2020-07-13-republic-of-cameroon-peace-work-fatherland-decree-no-2020-381-of-13-ju-fr-en.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/64733ee15821_64733ee15821_decret-2020-07-13-republic-of-cameroon-peace-work-fatherland-decree-no-2020-381-of-13-ju-fr-en.pdf",
+      "sha256": "64733ee15821a043414331fba24d02031a6e3feda032924e84d3a90deccc97ae"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/681644847e48_681644847e48_loi-2013-11-2013-12-16-3-official-gazette-of-the-republic-of-cameroon-15th-january-2014-presi-fr-en.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/681644847e48_681644847e48_681644847e48_loi-2013-11-2013-12-16-3-official-gazette-of-the-republic-of-cameroon-15th-january-2014-presi-fr-en.pdf",
+      "sha256": "681644847e48d7ae48f03fe62b670fa26f361c6655bc2b1f382c4dbda9968caa"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/7edef45e1ed4_loi-portant-organisation-du-systeme-d-enregistrement-des-faits-d-etat-civi.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/7edef45e1ed4_7edef45e1ed4_loi-portant-organisation-du-systeme-d-enregistrement-des-faits-d-etat-civi.pdf",
+      "sha256": "7edef45e1ed4cc224f5e795ef16136cb20788570d6bcc1e34174f23abe83dbd1"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/805c7b4ddecd_805c7b4ddecd_805c7b4ddecd_805c7b4ddecd_Scan-Arrete-000005-Anglais-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/805c7b4ddecd_805c7b4ddecd_805c7b4ddecd_805c7b4ddecd_805c7b4ddecd_Scan-Arrete-000005-Anglais-1.pdf",
+      "sha256": "805c7b4ddecd62c5cb878f71c071f976087c60d0a87bd4b9a24fbe0ddaf4c286"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/805c7b4ddecd_805c7b4ddecd_805c7b4ddecd_Scan-Arrete-000005-Anglais-3.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/decentralisation/arrete-republic-of-cameroon-peace-work-fatherland-order-no-0000-05-a-minddeve-fr-en.pdf",
+      "sha256": "805c7b4ddecd62c5cb878f71c071f976087c60d0a87bd4b9a24fbe0ddaf4c286"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/805c7b4ddecd_805c7b4ddecd_arrete-republic-of-cameroon-peace-work-fatherland-order-no-0000-05-a-minddeve-fr-en.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/805c7b4ddecd_805c7b4ddecd_805c7b4ddecd_arrete-republic-of-cameroon-peace-work-fatherland-order-no-0000-05-a-minddeve-fr-en.pdf",
+      "sha256": "805c7b4ddecd62c5cb878f71c071f976087c60d0a87bd4b9a24fbe0ddaf4c286"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/84397ccb8ee8_84397ccb8ee8_loi-2024-12-23-republic-of-cameroon-law-no-peace-work-fatherland-4-2024-0200-dj-33-ve-en.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/84397ccb8ee8_84397ccb8ee8_84397ccb8ee8_loi-2024-12-23-republic-of-cameroon-law-no-peace-work-fatherland-4-2024-0200-dj-33-ve-en.pdf",
+      "sha256": "84397ccb8ee8590885a948b633ba020efe77fdedaef7532ea0f9c6623297df07"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/84397ccb8ee8_loi-2024020-2024-12-23-republic-of-cameroon-law-no-peace-work-fatherland-4-2024-0200-dj-33-ve-en.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/84397ccb8ee8_84397ccb8ee8_loi-2024020-2024-12-23-republic-of-cameroon-law-no-peace-work-fatherland-4-2024-0200-dj-33-ve-en.pdf",
+      "sha256": "84397ccb8ee8590885a948b633ba020efe77fdedaef7532ea0f9c6623297df07"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/8506e105f003_decret-2020111-2020-03-02-portant-creation-organisation-et-fonctionnement-de-la-national-school.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/8506e105f003_8506e105f003_decret-2020111-2020-03-02-portant-creation-organisation-et-fonctionnement-de-la-national-school.pdf",
+      "sha256": "8506e105f003e87b0c2b8fe57b26735937e831377d7fcd0b318e4e12a61e7817"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/a30ca092bad5_a30ca092bad5_a30ca092bad5_a30ca092bad5_Scan-Arrete-000003-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/a30ca092bad5_a30ca092bad5_a30ca092bad5_a30ca092bad5_a30ca092bad5_Scan-Arrete-000003-1.pdf",
+      "sha256": "a30ca092bad594c4c735a04645d3b233fde95570eb212380db9361f403c6d265"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/a3212daf6835_decret-portant-organisation-et-fonctionnement-du-conseil-national-de-la-decen.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/a3212daf6835_a3212daf6835_decret-portant-organisation-et-fonctionnement-du-conseil-national-de-la-decen.pdf",
+      "sha256": "a3212daf683559fe86d4280627dcb90200fd1d4bf7cb31a6276ecd4ff5b37a9f"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/a8503c87a118_a8503c87a118_a8503c87a118_a8503c87a118_decret-n°2020-773-du-24-decembre-2020-fixant-les-modakites-dorganisation-et-de-fonctionnement-du-PIC (1).pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/a8503c87a118_a8503c87a118_a8503c87a118_a8503c87a118_a8503c87a118_decret-n°2020-773-du-24-decembre-2020-fixant-les-modakites-dorganisation-et-de-fonctionnement-du-PIC (1).pdf",
+      "sha256": "a8503c87a11872602ee4262848816985701bfb2f11ed8aaae4fe20e3d7f58d24"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/abd3dcc52a0f_abd3dcc52a0f_abd3dcc52a0f_Law N° 2018_012 of 11 July 2018 relating to fiscal regime of the State and other public entities.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/abd3dcc52a0f_abd3dcc52a0f_abd3dcc52a0f_abd3dcc52a0f_Law N° 2018_012 of 11 July 2018 relating to fiscal regime of the State and other public entities.pdf",
+      "sha256": "abd3dcc52a0ff8a088e9b53a84265d22b5fadcee63b600db6873380c187f0c1c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/b2c31bc17d9c_loi-2013-004-2013-04-18-completant-certaines-dispositions-de-la-loi-n-2013-004-du-18-avril-201.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/b2c31bc17d9c_b2c31bc17d9c_loi-2013-004-2013-04-18-completant-certaines-dispositions-de-la-loi-n-2013-004-du-18-avril-201.pdf",
+      "sha256": "b2c31bc17d9c1e3feb84d001a0fec2a1af1292d924008fd09e85211d39a7c934"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/b3188cd41c76_arrete-republique-du-cameroun-paix-travail-patrie-arrete-ny-0-0-0-0-2-aimindd.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/b3188cd41c76_b3188cd41c76_arrete-republique-du-cameroun-paix-travail-patrie-arrete-ny-0-0-0-0-2-aimindd.pdf",
+      "sha256": "b3188cd41c767ebc6bb4595e88f4517d545375e1ad97c939cf7bbbd06ab567f9"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/b3188cd41c76_b3188cd41c76_b3188cd41c76_b3188cd41c76_Scan-Arrete-000002-1-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/b3188cd41c76_b3188cd41c76_b3188cd41c76_b3188cd41c76_b3188cd41c76_Scan-Arrete-000002-1-1.pdf",
+      "sha256": "b3188cd41c767ebc6bb4595e88f4517d545375e1ad97c939cf7bbbd06ab567f9"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/b3188cd41c76_b3188cd41c76_b3188cd41c76_b3188cd41c76_Scan-Arrete-000002-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/b3188cd41c76_b3188cd41c76_b3188cd41c76_b3188cd41c76_b3188cd41c76_Scan-Arrete-000002-1.pdf",
+      "sha256": "b3188cd41c767ebc6bb4595e88f4517d545375e1ad97c939cf7bbbd06ab567f9"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/b3188cd41c76_b3188cd41c76_loi-republique-du-cameroun-paix-travail-patrie-arrete-ny-0-0-0-0-2-aimindd.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/b3188cd41c76_b3188cd41c76_b3188cd41c76_loi-republique-du-cameroun-paix-travail-patrie-arrete-ny-0-0-0-0-2-aimindd.pdf",
+      "sha256": "b3188cd41c767ebc6bb4595e88f4517d545375e1ad97c939cf7bbbd06ab567f9"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/d143edb5bc67_d143edb5bc67_d143edb5bc67_d143edb5bc67_arrete-rendant-executoire-les-tableaux-types-des-emplois-communaux (1).pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/d143edb5bc67_d143edb5bc67_d143edb5bc67_d143edb5bc67_d143edb5bc67_arrete-rendant-executoire-les-tableaux-types-des-emplois-communaux (1).pdf",
+      "sha256": "d143edb5bc67539da5549d867c6c4e9e4fbf588d627632859b9afb37c620c5a5"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/db0d698d9f37_db0d698d9f37_db0d698d9f37_db0d698d9f37_Loi_N°96_06_du_18_janvier_1996_portant_revision_de_la_Constitution_du_02_juin_1972 (1).pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/db0d698d9f37_db0d698d9f37_db0d698d9f37_db0d698d9f37_db0d698d9f37_Loi_N°96_06_du_18_janvier_1996_portant_revision_de_la_Constitution_du_02_juin_1972 (1).pdf",
+      "sha256": "db0d698d9f372167c35428eb3a2df45fc08a4f8e3c1fa7a0c6bbb273e3bc6aea"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/e5c7c10bab2e_e5c7c10bab2e_e5c7c10bab2e_loi-2024020-2024-12-23-portant-fiscalite-locale-le-parlement-a-delibere-et-adopte.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/e5c7c10bab2e_e5c7c10bab2e_e5c7c10bab2e_e5c7c10bab2e_loi-2024020-2024-12-23-portant-fiscalite-locale-le-parlement-a-delibere-et-adopte.pdf",
+      "sha256": "e5c7c10bab2e7d5edc25eb09f9b1015792e8b436c8e390751b273c18c62ff7f1"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/eacd857d05f7_decret-to-lay-down-conditions-for-carrying-out-municipal-policing-fr-en.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/eacd857d05f7_eacd857d05f7_decret-to-lay-down-conditions-for-carrying-out-municipal-policing-fr-en.pdf",
+      "sha256": "eacd857d05f71f17852cccca54ab600024a21c82ce9cf0637130b2191717aff7"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/f55f01f5f166_arrete-republic-of-cameroon-peace-work-fatherland-order-no-q-0-qu-yaminpdevel-fr-en.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/f55f01f5f166_f55f01f5f166_arrete-republic-of-cameroon-peace-work-fatherland-order-no-q-0-qu-yaminpdevel-fr-en.pdf",
+      "sha256": "f55f01f5f166e52f409ff6b539dbd5e8db9019dbed7fe04c7e105c7a8eec8b18"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/f55f01f5f166_f55f01f5f166_f55f01f5f166_f55f01f5f166_Scan-Arrete-000002-Anglais-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/f55f01f5f166_f55f01f5f166_f55f01f5f166_f55f01f5f166_f55f01f5f166_Scan-Arrete-000002-Anglais-1.pdf",
+      "sha256": "f55f01f5f166e52f409ff6b539dbd5e8db9019dbed7fe04c7e105c7a8eec8b18"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/f55f01f5f166_f55f01f5f166_loi-republic-of-cameroon-peace-work-fatherland-order-no-q-0-qu-yaminpdevel-fr-en.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/f55f01f5f166_f55f01f5f166_f55f01f5f166_loi-republic-of-cameroon-peace-work-fatherland-order-no-q-0-qu-yaminpdevel-fr-en.pdf",
+      "sha256": "f55f01f5f166e52f409ff6b539dbd5e8db9019dbed7fe04c7e105c7a8eec8b18"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/f6498a22492e_f6498a22492e_f6498a22492e_Decree No.2025_059 of 28 February 2025 to lay down the features of and conditions for making and issuing identification documents.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/f6498a22492e_f6498a22492e_f6498a22492e_f6498a22492e_Decree No.2025_059 of 28 February 2025 to lay down the features of and conditions for making and issuing identification documents.pdf",
+      "sha256": "f6498a22492e0eef40644b3cc6a595907c240b79a8d4d056e76d94beb74a9b1f"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/corpus/_quarantaine/doublons/f7c6ed4c9de5_f7c6ed4c9de5_f7c6ed4c9de5_f7c6ed4c9de5_TFD48116122005FREN (1).pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/f7c6ed4c9de5_f7c6ed4c9de5_f7c6ed4c9de5_f7c6ed4c9de5_f7c6ed4c9de5_TFD48116122005FREN (1).pdf",
+      "sha256": "f7c6ed4c9de53ab5618671f5444f06b4d7de8cb20cde733dac21e3e6b4dfc650"
+    }
+  ]
+}

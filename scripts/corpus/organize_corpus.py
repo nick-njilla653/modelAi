@@ -176,8 +176,8 @@ def execute(
                 shutil.move(str(source), str(destination))
             journal.append({
                 "action": action,
-                "source": operation["source"],
-                "destination": operation["destination"],
+                "source": portable_path(operation["source"]),
+                "destination": portable_path(operation["destination"]),
                 "sha256": operation["sha256"],
             })
         counters[action] += 1
@@ -248,6 +248,74 @@ def prune_empty_directories(
     return removed
 
 
+def portable_path(path: "Path | str") -> str:
+    """
+    Chemin tel qu'il doit être consigné dans un journal : relatif à la racine du
+    dépôt quand il s'y trouve, absolu sinon.
+
+    Un journal est une pièce d'archive : il est versionné, relu sur une autre
+    machine, et publié avec le mémoire. Y écrire le chemin absolu de la
+    machine qui a classé, de la forme « C:/Users/<session>/... », y inscrit le nom de
+    session de son propriétaire, et rend l'annulation impossible depuis un
+    autre poste ou depuis un conteneur, où ce chemin ne désigne rien. Le
+    manifeste porte déjà un `source_root_relative` pour cette raison ; le
+    journal n'avait pas l'équivalent.
+
+    Un corpus placé hors du dépôt ne peut pas être relativisé : le chemin
+    absolu est alors la seule indication exacte, et il est conservé tel quel
+    plutôt que remplacé par une forme portable mais fausse.
+    """
+    candidate = Path(path)
+    try:
+        return candidate.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(candidate)
+
+
+def resolve_journal_path(stored: str) -> Path:
+    """
+    Inverse de `portable_path` : rend utilisable ici un chemin consigné.
+
+    Accepte les deux formes, car les journaux antérieurs à `portable_path`
+    portent des chemins absolus et doivent rester annulables.
+    """
+    candidate = Path(stored)
+    return candidate if candidate.is_absolute() else ROOT / candidate
+
+
+def relocate_journal(journal_path: Path, apply: bool = True) -> dict:
+    """
+    Réécrit un journal déjà produit sous la forme portable.
+
+    Les journaux des classements passés sont la seule trace des déplacements
+    effectués, et la source dont `identity_ledger.build_from_journals`
+    reconstitue les noms d'origine. Ils doivent donc être conservés, et pour
+    cela être débarrassés des chemins de la machine qui les a écrits. Seuls
+    les champs de chemin changent : l'action, l'empreinte et l'horodatage sont
+    la pièce elle-même et ne sont pas touchés.
+    """
+    data = json.loads(journal_path.read_text(encoding="utf-8"))
+    changed = 0
+    if "manifest" in data:
+        rewritten = portable_path(data["manifest"])
+        if rewritten != data["manifest"]:
+            data["manifest"] = rewritten
+            changed += 1
+    for entry in data.get("operations", []):
+        for field in ("source", "destination"):
+            if field not in entry:
+                continue
+            rewritten = portable_path(entry[field])
+            if rewritten != entry[field]:
+                entry[field] = rewritten
+                changed += 1
+    if apply and changed:
+        journal_path.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    return {"journal": journal_path.name, "chemins_reecrits": changed}
+
+
 def write_journal(entries: list[dict[str, Any]], manifest_path: Path) -> Optional[Path]:
     if not entries:
         return None
@@ -258,7 +326,7 @@ def write_journal(entries: list[dict[str, Any]], manifest_path: Path) -> Optiona
     path.write_text(
         json.dumps({
             "executed_at": datetime.now(timezone.utc).isoformat(),
-            "manifest": str(manifest_path),
+            "manifest": portable_path(manifest_path),
             "operation_count": len(entries),
             "operations": entries,
         }, ensure_ascii=False, indent=2),
@@ -279,8 +347,8 @@ def rollback(journal_path: Path, verbose: bool = True) -> int:
     undone = failed = 0
 
     for entry in reversed(data["operations"]):
-        destination = Path(entry["destination"])
-        source = Path(entry["source"])
+        destination = resolve_journal_path(entry["destination"])
+        source = resolve_journal_path(entry["source"])
 
         if not destination.exists():
             print(f"  absent, ignoré : {destination}")
@@ -327,6 +395,13 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--rollback", metavar="JOURNAL", help="Annuler un classement")
     parser.add_argument(
+        "--relocaliser-journaux", action="store_true",
+        help=(
+            "Réécrire les journaux existants avec des chemins relatifs au dépôt, "
+            "pour qu'ils puissent être versionnés et rejoués depuis un autre poste."
+        ),
+    )
+    parser.add_argument(
         "--prune-empty", action="store_true",
         help=(
             "Supprimer les dossiers devenus vides sous la racine source "
@@ -341,6 +416,21 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     _force_utf8_stdout()
     args = parse_args()
+
+    if args.relocaliser_journaux:
+        journal_dir = ROOT / JOURNAL_DIR
+        if not journal_dir.is_dir():
+            print(f"ERREUR : dossier de journaux introuvable : {journal_dir}", file=sys.stderr)
+            return 2
+        print("── Relocalisation des journaux ──")
+        total = 0
+        for journal in sorted(journal_dir.glob("classement_*.json")):
+            outcome = relocate_journal(journal, apply=args.apply)
+            total += outcome["chemins_reecrits"]
+            print(f"   {outcome['journal']:<34} {outcome['chemins_reecrits']:>5} chemins")
+        verb = "réécrits" if args.apply else "à réécrire (--apply pour appliquer)"
+        print(f"   total : {total} chemins {verb}")
+        return 0
 
     if args.rollback:
         journal_path = Path(args.rollback)

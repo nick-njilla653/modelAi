@@ -28,6 +28,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -41,7 +42,50 @@ if str(ROOT) not in sys.path:
 
 #: Noms de paramètres dont la valeur ne doit jamais entrer dans un manifeste
 #: destiné à être joint à un mémoire ou versionné.
-_SECRET_HINTS = ("password", "secret", "token", "key", "credential")
+# Masquage des paramètres sensibles. Deux règles, parce qu'une seule ne suffit
+# pas : le nom du paramètre, et la forme de sa valeur.
+#
+# Le nom est comparé **mot à mot** et non par sous-chaîne. Comparer par
+# sous-chaîne masquait `llm_max_tokens`, qui contient « token » : un nombre de
+# jetons, pas un secret. Le dégât passait inaperçu parce qu'il est silencieux —
+# un paramètre masqué devient un dictionnaire, et `_fingerprint` ne retient que
+# les valeurs scalaires. La limite de génération sortait donc de l'empreinte,
+# et deux exécutions aux limites différentes étaient déclarées comparables.
+_SECRET_WORDS = frozenset({
+    "password", "passwords", "secret", "secrets", "credential", "credentials",
+    "key", "keys", "token", "tokens", "auth", "dsn", "apikey",
+})
+# Noms contenant un mot sensible sans l'être : des compteurs de jetons.
+_NOT_SECRET_NAMES = frozenset({
+    "llm_max_tokens", "max_tokens", "num_tokens", "min_tokens",
+    "tokens_per_second", "token_budget", "max_new_tokens",
+})
+# La valeur, ensuite : une URL de connexion porte son mot de passe dans
+# l'adresse elle-même (`postgresql://user:motdepasse@hote/base`), sous un nom
+# qui n'éveille aucun soupçon — `database_url`. La règle de nom ne pouvait pas
+# l'attraper ; celle-ci ne dépend pas du nom. L'utilisateur, l'hôte et la base
+# restent lisibles : ils décrivent la configuration mesurée. Seul le mot de
+# passe est remplacé. L'utilisateur peut être vide (`redis://:motdepasse@`) :
+# exiger un nom laissait justement fuir cette forme.
+_URL_CREDENTIALS = re.compile(
+    r"(?P<scheme>[A-Za-z][A-Za-z0-9+.-]*://)(?P<user>[^/@\s:]*):(?P<secret>[^/@\s]*)@"
+)
+
+
+def _is_secret_name(name: str) -> bool:
+    lowered = name.lower()
+    if lowered in _NOT_SECRET_NAMES:
+        return False
+    return any(word in _SECRET_WORDS for word in lowered.split("_"))
+
+
+def mask_url_credentials(value: Any) -> Any:
+    """Remplace le mot de passe d'une URL de connexion, s'il y en a un."""
+    if not isinstance(value, str):
+        return value
+    return _URL_CREDENTIALS.sub(
+        lambda match: f"{match.group('scheme')}{match.group('user')}:***@", value
+    )
 
 DEFAULT_OUT = "metadata/bench"
 
@@ -152,7 +196,7 @@ def collect_effective_settings() -> dict[str, Any]:
     dumped = settings.model_dump()
     safe: dict[str, Any] = {}
     for name, value in sorted(dumped.items()):
-        if any(hint in name.lower() for hint in _SECRET_HINTS):
+        if _is_secret_name(name):
             text = str(value or "")
             safe[name] = {
                 "redacted": True,
@@ -160,7 +204,7 @@ def collect_effective_settings() -> dict[str, Any]:
                 "sha256_12": hashlib.sha256(text.encode()).hexdigest()[:12] if text else None,
             }
         else:
-            safe[name] = value
+            safe[name] = mask_url_credentials(value)
     return safe
 
 
@@ -662,12 +706,12 @@ async def build_manifest(dataset_path: Optional[Path]) -> dict[str, Any]:
         "models": await collect_models(),
         "data_state": await collect_data_state(),
         "environment_overrides": {
-            name: value
+            name: mask_url_credentials(value)
             for name, value in sorted(os.environ.items())
             if name.startswith(("APP_", "LLM_", "EMBEDDING_", "RERANKER_", "RETRIEVAL_",
                                 "MILVUS_", "ELASTICSEARCH_", "NEO4J_", "WEB_SEARCH_",
                                 "CHUNK_", "EVAL_", "BENCH_"))
-            and not any(hint in name.lower() for hint in _SECRET_HINTS)
+            and not _is_secret_name(name)
         },
     }
     if dataset_path is not None:

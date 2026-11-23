@@ -17,7 +17,37 @@ build/
 
 # Fichiers de données locaux
 /data/
-/metadata/
+
+# ── /metadata : données locales, sauf la chaîne de provenance ───────────────
+# Le dossier est ignoré par défaut : il reçoit des sorties de travail,
+# volumineuses et régénérables. Quatre pièces y font exception, parce qu'elles
+# ne sont **pas** régénérables ou qu'elles attestent un chiffre publié.
+/metadata/*
+
+# La provenance du corpus. Le registre associe à chaque empreinte le nom sous
+# lequel le document est arrivé : les PDF étant hors dépôt et déjà renommés,
+# ces 547 noms n'existent plus ailleurs. Les journaux consignent chaque
+# déplacement effectué et sont la source dont le registre se reconstitue.
+# Perdre ce dossier rendrait l'identité du corpus irrécupérable, et le
+# prochain inventaire la redégraderait (87 numéros et 123 dates sur un essai).
+!/metadata/corpus/
+/metadata/corpus/*
+!/metadata/corpus/identity_ledger.json
+!/metadata/corpus/journaux/
+# Les 13 chiffres du README du corpus sont recoupés contre ce rapport.
+!/metadata/corpus/rapport_inventaire.md
+# Le manifeste reste dehors : 1,3 Mio réécrits intégralement à chaque
+# inventaire, et déductibles du corpus et du registre ci-dessus.
+
+# Le gel des conditions de mesure (/metadata/bench) reste dehors pour
+# l'instant. Les deux manifestes existants précèdent la correction du masquage
+# et portent `database_url` en clair, mot de passe compris : masquer la valeur
+# après coup changerait l'empreinte, qui est la raison d'être de la pièce.
+# Le prochain gel sera versionnable ; les 279 s qu'ils attestent sont déjà
+# consignées dans docs/banc_de_mesure.md.
+
+# Reste ignoré : /metadata/chat_history (requêtes des sessions — données
+# d'utilisateur, hors dépôt par principe) et /metadata/chunks.
 
 # Fichiers de configuration sensibles
 .env

@@ -1,0 +1,1165 @@
+{
+  "executed_at": "2026-11-22T13:33:49.062042+00:00",
+  "manifest": "metadata/corpus/manifest_corpus.json",
+  "operation_count": 193,
+  "operations": [
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/201902024122019_fr (1).pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/0a1b1acce4a6_201902024122019_fr (1).pdf",
+      "sha256": "0a1b1acce4a6323740a0de1602782ee1d493eae2bbac5c44b2dc9c4995542462"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/201902024122019_fr.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-201902024122019-fr.pdf",
+      "sha256": "0a1b1acce4a6323740a0de1602782ee1d493eae2bbac5c44b2dc9c4995542462"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/8b94b0aea18ccf757da905d87940e7df.pdf",
+      "destination": "docs/corpus/07_decret/decentralisation/decret-2013-287-2013-09-04-portant-organisation-des-services-du-controle-superieur-de-l-etat.pdf",
+      "sha256": "3f86121d8c7f014395b394bdf87fda852d7f222e81baffc21a2d1c00486f93a2"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ACC27061981FR.pdf",
+      "destination": "docs/corpus/06_convention/autre/convention-internationale-1979-07-20-charte-africaine-des-droits-de-l-homme-et-des-peuples-preambule-les-et.pdf",
+      "sha256": "8a236a42de8c7c1587b995cd5cc0a8e6d787efe66ac83035c53bf22a4124be03"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ACCORDPARTENARIATMINPMEESAETSTRUCTUREDINCUBATION.pdf",
+      "destination": "docs/corpus/08_arrete/pme_investissement/arrete-arrete-n-o-o-o-o-4-minpmeesa-du-i-wiu-pr6cisant-le-contenu-9s-nccl-e-i.pdf",
+      "sha256": "28ea08bbcf29b548a389c8adfd67690b13d5222d58b0d6968d214736cd757f30"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/AND34409072019FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-and34409072019fr.pdf",
+      "sha256": "ba8fdd0a461ef5fb0724e4ea18766b61f629ec7c01dd032746e614193cd58c7c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Arrete-cahier-de-charges-espaces-publics-urbains.pdf",
+      "destination": "docs/corpus/08_arrete/decentralisation/arrete-portant-cahier-des-char-es-precisant-les-conditions-et-modalites-techn.pdf",
+      "sha256": "f30c5c86e22eb177c7bdc2eee8418cf48e20539230e2292019a4af29bb63adb7"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/arrete-liquidation-ordonnancement-et-paiement-du-traitement-salarial-de-base-des-communes-et-des-regions-.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/decentralisation/arrete-arrete-liquidation-ordonnancement-et-paiement-du-traitement-salarial-d.pdf",
+      "sha256": "46fb682f5a18c9ea4f7c75ce663090a3c98c3fc69f94016c8760dea50ad03bb5"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Arrete-MINADER.pdf",
+      "destination": "docs/corpus/08_arrete/decentralisation/arrete-2011-alminaderlcab-portant-cahier-des-charges-precisant-les-conditions-et-modalites-techn.pdf",
+      "sha256": "e7bd96d2c5891276d58117b3e965a7446c21e9db20226a5fc1719d31aae475d5"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Arrete-MINAS.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-arrete-minas.pdf",
+      "sha256": "23158a60fb4ac660d20e57f625d5cc8b17e972071dd9345e9f66d98dd6e944e2"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Arrete-MINCULT.pdf",
+      "destination": "docs/corpus/08_arrete/decentralisation/arrete-relative-au-droit-d-auteur-et-aux-droits-voisins.pdf",
+      "sha256": "6dbb069d3900bc486eecd77c2e7490e56527a5eb558fc0c30e283a1971edce1f"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Arrete-MINEFOP.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-arrete-minefop.pdf",
+      "sha256": "b352de573fac1487f3ba68b5940f5bad77c360076d754c9a3bd763ef1ba8a195"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Arrete-MINSANTE.pdf",
+      "destination": "docs/corpus/08_arrete/sante_social_education/arrete-portant-cahier-des-charges-precisant-les-conditions-et-modalites-techn.pdf",
+      "sha256": "f0ec0265caef2a67936bf2753c25821cca9c6aa3d3642de05da8dcfad4db21e9"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETE-N°000062AMINDDEVEL-DU-18-AVR-2022-fixant-la-nomenclature-des-programmes-applicables-aux-collectivites-territoriales-decentralisees.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/decentralisation/arrete-00062aminddevel-arrete-n-000062aminddevel-du-18-avr-2022-fixant-la-nomenclature-des-pr.pdf",
+      "sha256": "abce7121236dff17997ec0641d299ab437b3414158bc7cdb4b1c9aaaac9b8151"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETE-N°000440AMINDDEVEL-DU-18-DECEMBRE-2020-fixant-le-reglement-interieur-type-applicable-au-fonctionnement-du-Conseil-Regional-et-de-lAssemblee.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-00440aminddevel-2020-12-18-arrete-n-000440aminddevel-du-18-decembre-2020-fixant-le-reglement-inte.pdf",
+      "sha256": "c759b582b96a018aa403063ae1a3e7f1bc46334c286c22224db7e1b7d38d02e7"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/arrete-rendant-executoire-les-tableaux-types-des-emplois-communaux (1).pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/d143edb5bc67_arrete-rendant-executoire-les-tableaux-types-des-emplois-communaux (1).pdf",
+      "sha256": "d143edb5bc67539da5549d867c6c4e9e4fbf588d627632859b9afb37c620c5a5"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/arrete-rendant-executoire-les-tableaux-types-des-emplois-communaux.pdf",
+      "destination": "docs/corpus/08_arrete/decentralisation/arrete-0136-a-minatd-dctd-2009-08-24-rendant-executoires-les-tableaux-types-des-emplois-communaux.pdf",
+      "sha256": "d143edb5bc67539da5549d867c6c4e9e4fbf588d627632859b9afb37c620c5a5"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/arrete_686_06012020_fr.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-2020-01-06-arrete-686-06012020-fr.pdf",
+      "sha256": "43b80239677c392ef3c6de7e7535e87e05cc629506e4eebe384fc850eedea9a8"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETE_CONJOINT_N_0076_MINFOF_MINFI_MINATD_FIXANT_LES_MODALITES_DEMPLOI_ET_DE_SUIVI_DE_LA_GESTION_DES_.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/finances_publiques/arrete-76minfof-arrete-conjoint-n-0076-minfof-minfi-minatd-fixant-les-modalites-demplo.pdf",
+      "sha256": "fa02a88ea8974ec26796a6c9ef31683f4b3e4fe782715229dea0a52767a3cacc"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETE_N_0821_A_MINSANTE_DU_01_AVRIL_2011_PORTANT_CAHIER_DE_CHARGES_PRECISANT_LES_CONDITIONS_ET_MODALITES_TECHNIQUES_DEXERCICES_DES_COMPETENCES.pdf",
+      "destination": "docs/corpus/08_arrete/sante_social_education/arrete-821-a-minsante-2011-04-01-arrete-n-0821-a-minsante-du-01-avril-2011-portant-cahier-des-charges-p.pdf",
+      "sha256": "d0c808c1fbf1c78ebc74cbd82a858dc59c0baa83427e95ee086ce567e3346784"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETE_N_12AMINTOUR_DU_01_MARS_2011_PORTANT_CAHIER_DES_CHARGES_PRECISANT_LES_CONDITIONS_ET_LES_MODALITES_TECHNIQUES_DEXERCICES_DES_COMPETENCES_TRANSFEREES_.pdf",
+      "destination": "docs/corpus/08_arrete/decentralisation/arrete-12-a-mintour-2011-03-01-portant-cahier-des-charges-precisant-les-conditions-et-les-modalites-t.pdf",
+      "sha256": "649eb822d4ff6953ddb6825ab4180a8f72b0523789db990797e54d82880f769c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETEFORMEELEMENTCONTENUACTEAGREMTINCUBATION.pdf",
+      "destination": "docs/corpus/99_autre/pme_investissement/autre-republique-du-cameroun-paix-travail-patrie-n-arrerenr-00003-mtnpmeesad.pdf",
+      "sha256": "08a4ed5e96e170437ee95cdae56e861cc24f33a2288843ba31eb0915a2307c07"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETEN°00000016AMINDDEVEL-DU-05-JUILLET-2021-portant-organisation-et-fonctionnement-des-Recettes-Regionales-et-Recettes-Municipales.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-0000016aminddevel-2021-07-05-arreten-00000016aminddevel-du-05-juillet-2021-portant-organisation-et.pdf",
+      "sha256": "6a591c0e7eba9b88235e31dd71d727b100032fe63d67e2c01541961e75ca78bf"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETEN°000011AMINDDEVEL-DU-16-FEV-2021-fixant-les-modalites-dindexation-et-de-recouvrement-de-la-dotation-generale-de-fonctionnement-allouee-aux-c.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/finances_publiques/arrete-00011aminddevel-arreten-000011aminddevel-du-16-fev-2021-fixant-les-modalites-dindexati.pdf",
+      "sha256": "74f4c978ea46d654e2add38f040f74424c7482cb7eaf413c8d2d39274eaefd78"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETEN°000025AMINDDEVEL-DU-01-MARS-2021-precisant-les-modalites-dorganisation-et-de-fonctionnement-du-Secretariat-Technique-du-Comite-Interministe.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-00025aminddevel-2021-03-01-arreten-000025aminddevel-du-01-mars-2021-precisant-les-modalites-dorga.pdf",
+      "sha256": "321cc67355cce22cfc215959cff42f97e6f1c4df05ea1a11b721829c21d1a958"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETEN°000031AMINDDEVEL-DU-03-MARS-2021-fixant-le-calendrier-budgetaire-deDDEVEL-MINFI-fixant-calendrier-budgetaire-des-CTD-2021.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/decentralisation/arrete-00031aminddevel-2021-03-03-arreten-000031aminddevel-du-03-mars-2021-fixant-le-calendrier-budgetai.pdf",
+      "sha256": "1588e848a9ad8dc264dba9761573eddade1fcc4cc351376dd58dfe3d80ff3358"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETEN°000130AMINDDEVEL-DU-16-JUIN-2022-modifiant-et-completant-certaines-dispositions-de-l-ARRETEN°000011AMINDDEVEL-DU-16-FEV-2021-fixant-les-mod.pdf",
+      "destination": "docs/corpus/08_arrete/decentralisation/arrete-0011-a-minddevel-2021-02-16-fixant-les-modalites-d-indexation-et-de-reversement-de-la-dotation-gen.pdf",
+      "sha256": "db570bc28c0ae99459775d3f83c27a3cf38fa08406672b27c1aec1c5e099a950"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETEN°000390AMINDDEVEL-DU-18-MAI-2020-fixant-les-modalites-delivrance-et-les-caracteristiques-de-la-carte-delu-local.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-00390aminddevel-2020-05-18-arreten-000390aminddevel-du-18-mai-2020-fixant-les-modalites-delivranc.pdf",
+      "sha256": "a3bfdb08e32196a968987ed842b1d0cb324614b6db11ae2e945af460d05c008f"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETEN°000442AMINDDEVEL-DU-30-DECEMBRE-2020-fixant-les-modalites-dorganisation-et-de-fonctionnement-des-comites-Regionaux-des-Finances-Locales.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/finances_publiques/arrete-00442aminddevel-2020-12-30-arreten-000442aminddevel-du-30-decembre-2020-fixant-les-modalites-dorg.pdf",
+      "sha256": "0b6304808b8300dc77488012373985d4284e619807ed7ca44b4bb2af414076f7"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ARRETEN°000443AMINDDEVEL-DU-30-DECEMBRE-2020-fixant-les-modalites-dorganisation-et-de-fonctionnement-des-comites-Departementaux-des-Finances-Locale.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/finances_publiques/arrete-00443aminddevel-2020-12-30-arreten-000443aminddevel-du-30-decembre-2020-fixant-les-modalites-dorg.pdf",
+      "sha256": "33d5e9b386ea660cf8ff967d5046ea7141b74a97bf53d46b71dd655173767e6d"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/BAL325042006FREN.pdf",
+      "destination": "docs/corpus/03_loi/electoral_institutionnel/loi-2006-04-25-relative-a-la-declaration-des-biens-et-avoirs-uassemblee-nationale-a-d-fr-en.pdf",
+      "sha256": "2b2de6b8a1dd39c04cfc86f80975940da1e88997c9ad6054878e99574db54c59"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/BEL225042006FREN.pdf",
+      "destination": "docs/corpus/03_loi/autre/loi-2006-04-25-loi-n-2-2006-du-25-avril-2006-autorisant-le-pre-sident-de-la-republiqu-fr-en.pdf",
+      "sha256": "4f8940bb3f17c41fe3c4c42343b8bb2538c153a11d168101112623a8f3f2ff46"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/BML02124122019FR.pdf",
+      "destination": "docs/corpus/03_loi/autre/loi-republique-du-cameroun-paix-travail-patrie-loi-n-l-q-i-9-j-o-2-1-du-2.pdf",
+      "sha256": "8f13cacc577c759821654fd54d92be931517091c414f0eb6653b2d4b768d9f11"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/CAD08811032006FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-cad08811032006fr.pdf",
+      "sha256": "c429d964fa450bc7121fe10624a25b24aa08a485d05939018e45517e1718dd95"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/cahier-de-charge-region-MINESEC.pdf",
+      "destination": "docs/corpus/_a_ocriser/13_formulaire/decentralisation/formulaire-cahier-de-charge-region-minesec.pdf",
+      "sha256": "8316db3fdee2f4fe98cba1083bb5fd03acad48cfab9ce2680c2e3db7e8e12ad7"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/CCD29903122002FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-ccd29903122002fr.pdf",
+      "sha256": "1a0e01139f3c1a4f13c3c2d6bddc6d12d4239cd23b3922b1ab33869c52502d68"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/CCD30003122002FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-ccd30003122002fr.pdf",
+      "sha256": "85b54d34c4b0e3572599b0c0ff5a38d188116d2e1b4cc7ac226ded4e9c48ade2"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/CCL00521042003FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-ccl00521042003fr.pdf",
+      "sha256": "990aa7cd40fe7c7d15d4e590262ef2fb462d84fdb684e72f0d401966ade24637"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/CCL01221122010FREN.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-ccl01221122010fren.pdf",
+      "sha256": "3823aebba1a78f56c79360cee0bc069766d96b55288cd395efe79bd1734f569a"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/CEL00912072017FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-cel00912072017fr.pdf",
+      "sha256": "b7c71b0d341e45b7d4d5b6fa5c676afb563eb1dc1d4c995c7bf0e6198567ca28"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/CIL01512072017FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-cil01512072017fr.pdf",
+      "sha256": "b2c31bc17d9c1e3feb84d001a0fec2a1af1292d924008fd09e85211d39a7c934"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Code-de-déontologie.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/autre/loi-code-de-deontologie.pdf",
+      "sha256": "f2d527dcb2f3a103aeefae61f939a2e480a040c38c9e6a8497548f4fdba81694"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/code-general-des-CTD.pdf",
+      "destination": "docs/corpus/03_loi/decentralisation/loi-portant-code-general-des-collectivites-territoriales-decentralisees-le.pdf",
+      "sha256": "af8377f20f0429ff0fb540845151f874b6c5938c9847872bb153d1e0cd0acf14"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/conditions_modalite_acces_honorariat.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/fonction_publique/autre-conditions-modalite-acces-honorariat.pdf",
+      "sha256": "466df640b2e1572eb22cf238b479820d2963a40cc9aee285c977b360a4762349"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/CPD31912072016FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-cpd31912072016fr.pdf",
+      "sha256": "4b9ea26dad57c964c26c9c4b55c20322adff474989ccdb44ef87b96f7f40a5f0"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/CPL01322121999FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-cpl01322121999fr.pdf",
+      "sha256": "beec4c9c728028f970564fd9ef3605e189be6e0ca0f2de691b0d534598834cb2"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/CRL414072006FREN.pdf",
+      "destination": "docs/corpus/03_loi/electoral_institutionnel/loi-2006-4-2006-07-15-fixant-le-mode-d-election-de-conseillers-regionaux-l-assemblee-nationa-fr-en.pdf",
+      "sha256": "426c097e48ea41ff365039d64e9681e777252b63cf00c2ba6512774f2515b4d5"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/CSL01907081997FREN.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-csl01907081997fren.pdf",
+      "sha256": "07ada2e5267098a5224c380ad597309e7f70473ce1b2645b1c9a02bfa2465e48"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-2009-248-modalites-evaluation-et-repartition-DGD.pdf",
+      "destination": "docs/corpus/07_decret/decentralisation/decret-2009-08-05-fixant-les-modalites-d-evaluation-et-de-repartition-de-la-dotation-gen.pdf",
+      "sha256": "03879e88a398ab21f4fb76bd375d9e72e5b53ce967d01db9950f07db6b6342db"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-CISL.pdf",
+      "destination": "docs/corpus/07_decret/decentralisation/decret-portant-organisation-et-fonctionnement-du-comite-interministeriel-des.pdf",
+      "sha256": "4ba4a5e7bec87c6af177fae9935cbea25947d3dcc0cb2f1fd2e12eafc651e9ad"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-fixant-les-modalites-dexercice-de-certaines-competences-transferees-par-lEtat-aux-Regions-en-matiere-de-sante.pdf",
+      "destination": "docs/corpus/07_decret/decentralisation/decret-fixant-les-modalites-d-exercice-de-certaines-competences-transferees-p.pdf",
+      "sha256": "a91c7378cc4bec80ed08af05467251402942a695feaee0f01bb915adb8eee611"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2010-0239-PM-du-26-fev-2010-Alimntation-en-eau-potable-dans-les-zones-non-couvertes.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/amenagement_environnement/decret-20100239-decret-n-2010-0239-pm-du-26-fev-2010-alimntation-en-eau-potable-dans-l.pdf",
+      "sha256": "094d4779729d8abf07dbd59c70e75a7a240ee636c30964bda9750228999c3b8c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2010-0240-PM-du-26-fev-2010-creation-et-dentretien-des-routes-rurales-non-classees-.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/amenagement_environnement/decret-20100240-decret-n-2010-0240-pm-du-26-fev-2010-creation-et-dentretien-des-routes.pdf",
+      "sha256": "8c96f89bb254e8cde0c86a715b9f2b2e04665052dd414714dad4064931aaf574"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2010-0241-PM-du-26-fev-2010-entretien-et-gestion-des-centres-de-promotion-femme-et-famille.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20100241-decret-n-2010-0241-pm-du-26-fev-2010-entretien-et-gestion-des-centres.pdf",
+      "sha256": "a54a44dcbc398bb3453f44d27dda35c11969263bca5543796d6b1cf97c01f910"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2010-0242-PM-du-2010-promotiondes-activites-de-production-agricole-et-de-developpement-rural.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20100242-decret-n-2010-0242-pm-du-2010-promotiondes-activites-de-production-agr.pdf",
+      "sha256": "331fe217bd917625f896bacfd47f7423a6db61618d5b1babb62c495daef9af8d"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2010-0243-PM-du-26-fev-2010-attribution-des-aides-et-des-secours-aux-indigent-et-aux-necessiteux.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/sante_social_education/decret-20100243-decret-n-2010-0243-pm-du-26-fev-2010-attribution-des-aides-et-des-seco.pdf",
+      "sha256": "1f9bc579a3226f519c20de068017d4451ee1c005e600a7b3c1d450c5da3f2b03"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2010-0244-PM-du-26-fev-2010-promotion-des-activites-de-production-pastorales-et-piscicoles.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20100244-decret-n-2010-0244-pm-du-26-fev-2010-promotion-des-activites-de-produc.pdf",
+      "sha256": "a7c132cff3a737a420ccca002a2c42466eb9aa4c8f554c4b69b58fa7bf9133a3"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2010-0245-PM-du-26-fev-2010-culture.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/sante_social_education/decret-20100245-decret-n-2010-0245-pm-du-26-fev-2010-culture.pdf",
+      "sha256": "9963b06318a67d6215a4b151eebc5fcf51581448ce8980ed778e5b8396add56b"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2010-0246-PM-du-26-fev-2010-sante-publique.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/sante_social_education/decret-20100246-decret-n-2010-0246-pm-du-26-fev-2010-sante-publique.pdf",
+      "sha256": "e01009f03a09f0884b8bfe28b66dc0bbcedebbfcf1713ea420966a9d5730d0cb"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2010-0247-PM-du-26-fev-2010-education-de-base.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/sante_social_education/decret-20100247-decret-n-2010-0247-pm-du-26-fev-2010-education-de-base.pdf",
+      "sha256": "51953552a82a4b45c5a76d509ddc911812bbacccd6efe057c28c35d3b32e4fff"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2011-0002-PM-du-13-janvier-2011-formation-professionnelle.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/sante_social_education/decret-20110002-2011-01-13-decret-n-2011-0002-pm-du-13-janvier-2011-formation-professionnelle.pdf",
+      "sha256": "0df1f0c14b7930962d94ce0e6c06d268b5fa7e33a271d61a29950a012f333f13"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2011-0003-PM-du-13-jan-2011-promotion-des-activites-deproduction-artisanale-dinteret-communal.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20110003-decret-n-2011-0003-pm-du-13-jan-2011-promotion-des-activites-deproduct.pdf",
+      "sha256": "d749c8b4ebab8d3cb1ddf7d1497aac34977cd61ffbaf1336e3a9d1bedd55a803"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2011-0004-PM-du-13-jan-2011-contstruction-dequipement-et-de-getsion-des-centres-medicaux-darrondissement.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20110004-decret-n-2011-0004-pm-du-13-jan-2011-contstruction-dequipement-et-de-g.pdf",
+      "sha256": "69bf2d83ae719f1c18e656f8158e0b4d22dfdb8834a69527535e897db5550b33"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2011-0005-PM-du-13-jan-2011-mise-en-valeur-des-sites-touristiques-communaux.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20110005-decret-n-2011-0005-pm-du-13-jan-2011-mise-en-valeur-des-sites-touristi.pdf",
+      "sha256": "ecfea28f3277752ec4a2944db66384a5aac37161b786829b9b71925f5c40b9da"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2011-0006-PM-du-13-jan-2011-planification-urbaine-de-creation-et-dentretien-des-voiries-en-terre.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/amenagement_environnement/decret-20110006-decret-n-2011-0006-pm-du-13-jan-2011-planification-urbaine-de-creation.pdf",
+      "sha256": "4437934d0ed16cc88e8ee30cef54a4e92e0abbeba6ca8259c790f742c1c5b5e5"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2012-0877-PM-du-27-mars-2012-appui-aux-micro-projets-generateurs-de-revenus-et-demplois.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20120877-2012-03-27-decret-n-2012-0877-pm-du-27-mars-2012-appui-aux-micro-projets-generate.pdf",
+      "sha256": "7072fa98cd6a663d23a1f26a986664949c7db9ea69f6f4a203a16cd113af8bf0"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2012-0878-PM-du-27-mars-2012-reboisement-dans-les-perimetre-urbains-et-les-reserves-forestieres-concedees.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/amenagement_environnement/decret-20120878-2012-03-27-decret-n-2012-0878-pm-du-27-mars-2012-reboisement-dans-les-perimetre-u.pdf",
+      "sha256": "31dbbabcfec54b518be4c4bd35fa509d8966109de7f71d02f4ff17753b452fe5"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2012-0879-PM-du-27-mars-2012-creation-et-damenagement-despaces-publics-urains.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20120879-2012-03-27-decret-n-2012-0879-pm-du-27-mars-2012-creation-et-damenagement-despace.pdf",
+      "sha256": "798b1b99513925a9e3a1b8fa35fdb3dfeadaaa324c5e7a3a8e4b2c79c320255d"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2012-0880-PM-du-27-mars-2012-organition-des-oeuvres-de-vacances.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20120880-2012-03-27-decret-n-2012-0880-pm-du-27-mars-2012-organition-des-oeuvres-de-vacanc.pdf",
+      "sha256": "46f0e54cf20eedd1ed2dd216e982fa2fc8e97c7693c28539ac021c4a72d0d0e9"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2012-0881-PM-du-27-mars-2012-sport-et-education-physique.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/sante_social_education/decret-20120881-2012-03-27-decret-n-2012-0881-pm-du-27-mars-2012-sport-et-education-physique.pdf",
+      "sha256": "7174132724b91a62f0d253609c012d942f3820c6f1b313f17287e81c1a536edc"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2012-0882-PM-du-27-mars-2012-.en-matiere-denvironnement.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20120882-2012-03-27-decret-n-2012-0882-pm-du-27-mars-2012-en-matiere-denvironnement.pdf",
+      "sha256": "1604fe8bcd3d818eaab677fdc65fb76c71997127e2be2cd94d0d52d31ab03fb7"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2012-2324-PM-du-13-aout-2012-realistion-des-travaux-de-cantonnage-routier.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20122324-2012-08-13-decret-n-2012-2324-pm-du-13-aout-2012-realistion-des-travaux-de-canton.pdf",
+      "sha256": "927d3cc0cca4ba0f6bfedc01073415e2b7d38226d8fcc524e502fda2a5a2d351"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2015-0010-PM-du-09-jan-2015-reinsertion-sociale.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20150010-decret-n-2015-0010-pm-du-09-jan-2015-reinsertion-sociale.pdf",
+      "sha256": "8b2966f8f3cf24a9c0f2113ae252548f7fd56cba8c374479e8d83cdf5bec339c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2015-0011-PM-du-09-jan-2015-formation-dinsertion-ou-de-reinsertion-professionnelles.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20150011-decret-n-2015-0011-pm-du-09-jan-2015-formation-dinsertion-ou-de-reinse.pdf",
+      "sha256": "9440c30b8d8e71af16a2db58520318326de1bdf7a3f469caad6fb52303863636"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2015-1370-PM-du-02-juin-2015-creation-amenagement-et-gestion-des-zones-dactivites-industrielles.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/amenagement_environnement/decret-20151370-2015-06-02-decret-n-2015-1370-pm-du-02-juin-2015-creation-amenagement-et-gestion.pdf",
+      "sha256": "e40851787f36fb35ccd2c62bceb19b54e3ece34d7f04c3b8a11744025734dc15"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2015-1372-PM-du-08-juin-2015-rehabilitation-et-de-promotion-des-musees-locaux.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20151372-2015-06-08-decret-n-2015-1372-pm-du-08-juin-2015-rehabilitation-et-de-promotion-d.pdf",
+      "sha256": "df6e95f84619075cc9013e8815d69b95c24b09efe0bb7c44a9500350396dc87b"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2015-1373-PM-08-juin-2015-environnement.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/amenagement_environnement/decret-20151373-2015-06-08-decret-n-2015-1373-pm-08-juin-2015-environnement.pdf",
+      "sha256": "a941a85bec9d99898068ca8728156abbbe1855e510b60c86589b59432c3f8afa"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2015-1374-PM-du-08-juin-2015-construction-et-dequipement-des-centre-multifonctionnels-de-promotion-des-jeunes.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20151374-2015-06-08-decret-n-2015-1374-pm-du-08-juin-2015-construction-et-dequipement-des.pdf",
+      "sha256": "fa3e95e7f9ad9bfe70c4a9b7767642cbb38461a149ac5d74df793023b1f34afc"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2015-1375-PM-du-08-juin-2015-commerce.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20151375-2015-06-08-decret-n-2015-1375-pm-du-08-juin-2015-commerce.pdf",
+      "sha256": "3921e62e691562c203d7bfe2d63a0c9bcc6b558a5accd214c2e2479b485e8781"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2015-4209-PM-du-24-nov-2015-organisation-et-de-gestion-de-transport-publics-urbains.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/amenagement_environnement/decret-20154209-decret-n-2015-4209-pm-du-24-nov-2015-organisation-et-de-gestion-de-tra.pdf",
+      "sha256": "e6c2a9ffeb6ab2233b6df3186c6f681a5c14145836973ff9bc8ebfe7e722eefa"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2016-1246-PM-du-23-mai-2016-.en-matiere-damenagement-foncier.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/amenagement_environnement/decret-20161246-2016-05-23-decret-n-2016-1246-pm-du-23-mai-2016-en-matiere-damenagement-foncier.pdf",
+      "sha256": "af84c55bdb72257a7e2ac21775d78c32e579d747358bb877bbb2eee60c757256"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2016-1247PMdu-23-mai-2016-alphabetisation.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/sante_social_education/decret-20161247pmdu-2016-05-23-decret-n-2016-1247pmdu-23-mai-2016-alphabetisation.pdf",
+      "sha256": "7ca0a5636d70954735053bfa5d23252fff75aff5e018408b8376cae6f3a2f692"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2016-1248-PM-du-23-mai-2016-controle-sanitaire-dans-les-etablissements-de-fabrication-de-conditionnement-de-stockage.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20161248-2016-05-23-decret-n-2016-1248-pm-du-23-mai-2016-controle-sanitaire-dans-les-etabl.pdf",
+      "sha256": "4a870e79b63fb200e151c62ef5b1b35881e0b86c440e989d29d4ccf9699a759a"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°-2016-6602-PM-du-16-dec-2016-electricification-des-zones-necessiteuses.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20166602-decret-n-2016-6602-pm-du-16-dec-2016-electricification-des-zones-neces.pdf",
+      "sha256": "2f3fdad303d7cdb267180d110145db25039d5ddc0036dce240dc491b2af74139"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-N°2020-111-du-02-mars-2020-portant-creation-organisation-et-fonctionnement-de-la-National-School-of-Local-Administration.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-2020111-2020-03-02-decret-n-2020-111-du-02-mars-2020-portant-creation-organisation-et-fon.pdf",
+      "sha256": "8506e105f003e87b0c2b8fe57b26735937e831377d7fcd0b318e4e12a61e7817"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-N°2020-375-du-7-juillet-2020-portant-reglement-de-la-comptabilite-publique.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/finances_publiques/decret-2020375-2020-07-07-decret-n-2020-375-du-7-juillet-2020-portant-reglement-de-la-comptabili.pdf",
+      "sha256": "86db13f993cc908aef30296d75f3ca8aee46caa53f57bc25661b4993848c21a2"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-N°2020-381-du-13-juillet-2020-determinant-les-caracteristiques-des-attributs-et-insignes-des-Conseillers-Regionaux-et-Municipaux.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/decentralisation/decret-2020381-2020-07-13-decret-n-2020-381-du-13-juillet-2020-determinant-les-caracteristiques.pdf",
+      "sha256": "922e2461aa146816c14a5fd48416cbee10a7694eb201ab6da5645c081ccb91d2"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-n°2020-4540-PM-du-14-septembre-2020-portant-organisation-et-fonctionnement-de-la-CICOD.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20204540-2020-09-14-decret-n-2020-4540-pm-du-14-septembre-2020-portant-organisation-et-fon.pdf",
+      "sha256": "f6d18005210e922cac9761619b2d2dc8226dd5b2d7e1276867403a04fab2d535"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-N°2020-526-du-02-septembre-2020-fixant-le-nombre-de-Conseillers-Regionaux-par-Departement-et-par-categorie.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/decentralisation/decret-2020526-2020-09-02-decret-n-2020-526-du-02-septembre-2020-fixant-le-nombre-de-conseillers.pdf",
+      "sha256": "6b9dff875044a8ec9efaaf61ba5f36ec9ac47141640e1fdd2d33bb1b828170cb"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-N°2020-547-du-07-septembre-2020-portant-convocation-des-colleges-electoraux-en-vue-de-lelection-des-Conseillers-Regionaux.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/decentralisation/decret-2020547-2020-09-07-decret-n-2020-547-du-07-septembre-2020-portant-convocation-des-college.pdf",
+      "sha256": "ccbed82a9de0787a48242cd688d99205ec7ede397a7577f5fba765011e1aea6a"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-n°2020-6635-PM-du-21-decembre-2020-portant-organisation-du-CONAFIL.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/autre/decret-20206635-2020-12-21-decret-n-2020-6635-pm-du-21-decembre-2020-portant-organisation-du-cona.pdf",
+      "sha256": "68570e2ad65e1420f3b5dd094f88c98cf601ea20c891aef3a9d432592f217fd3"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-n°2020-676-du-03-novembre-2020-fixant-les-modalites-dorganisation-et-de-fonctionnement-du-Conseil-National-de-la-Decentralisation.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/decentralisation/decret-2020676-2020-11-03-portant-organisation-et-fonctionnement-du-conseil-national-de-la-decen.pdf",
+      "sha256": "a3212daf683559fe86d4280627dcb90200fd1d4bf7cb31a6276ecd4ff5b37a9f"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-n°2020-773-du-24-decembre-2020-fixant-les-modakites-dorganisation-et-de-fonctionnement-du-PIC (1).pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/a8503c87a118_decret-n°2020-773-du-24-decembre-2020-fixant-les-modakites-dorganisation-et-de-fonctionnement-du-PIC (1).pdf",
+      "sha256": "a8503c87a11872602ee4262848816985701bfb2f11ed8aaae4fe20e3d7f58d24"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-n°2020-773-du-24-decembre-2020-fixant-les-modakites-dorganisation-et-de-fonctionnement-du-PIC.pdf",
+      "destination": "docs/corpus/07_decret/decentralisation/decret-2020773-2020-12-24-republique-du-camerqun-paix-travail-patrie-decret-n-l-g-l-u-f-1-3-du-2.pdf",
+      "sha256": "a8503c87a11872602ee4262848816985701bfb2f11ed8aaae4fe20e3d7f58d24"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-N°2021-742-du-28-decembre-2021-portant-organisation-type-de-IAdministration-Regionale.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/decentralisation/decret-2021742-2021-12-28-portant-organisation-type-de-leg-s-ee-con-e-c-ed-true-c-i.pdf",
+      "sha256": "fd145d33c703149a005cfca824575e29eabe50df8a9347d7712c06592c51f2f1"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-n°2021_3352-du-17-juin-2021-fixant-le-PCE-des-CTD.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/decentralisation/decret-20213352-2021-06-17-decret-n-2021-3352-du-17-juin-2021-fixant-le-pce-des-ctd.pdf",
+      "sha256": "867b7c573ec0cb23f24b48e5765c305479be42df8b18a854d9a8b913f59a4304"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-n°2021_3353-du-17-juin-2021-fixant-la-NBE-des-CTD.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/decentralisation/decret-20213353-2021-06-17-decret-n-2021-3353-du-17-juin-2021-fixant-la-nbe-des-ctd.pdf",
+      "sha256": "903e50056750f7a079bd781283dd39ef3fa5728ff86d810ce7033cd2a0ecfc45"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Decret-N°2022-354-du-09-aout-2022-fixant-les-modalites-dexercice-de-la-police-municipale.pdf",
+      "destination": "docs/corpus/07_decret/decentralisation/decret-2022354-2022-08-09-republique-du-cameroun-paix-travail-patrie.pdf",
+      "sha256": "4995c308d8484b0165809d8b6f24132781170343f54935b2b2d8b5b63564fca8"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-n°95-531-PM-du-23-aout-1995-fixant-les-modalites-dapplication-du-regime-des-forets.pdf",
+      "destination": "docs/corpus/07_decret/amenagement_environnement/decret-90-023-1995-08-23-republique-dv-cameroun-faix-travail-patrie-95-531-2-3-adu-1995-decret.pdf",
+      "sha256": "bbc74b8a22d8803c84342fdc9c78bfc4d7ea279cc031d92943d36cf4c2cc12b6"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-PM-precisant-certaines-modalites-dorganisation-et-de-fonct-organes-deliberants-et-executifs.pdf",
+      "destination": "docs/corpus/07_decret/decentralisation/decret-decentralisation-un-texte-reglementaire-pour-encadrer-le-fonctionnemen-fr-en.pdf",
+      "sha256": "947167b05ad413a30b306e25098d3139ba62d9c77a83c37333f03e6a4afe151a"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-transfert-competence-aux-regions-en-matiere-de-protection-de-lenvironnement.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/decentralisation/decret-republique-du-cameroun-paix-travail-patrie.pdf",
+      "sha256": "a5731dfe504fcbdb89926d82a3970a4f60c976e403d7cb0987cd9f57ad164357"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-transfert-competence-aux-regions-en-matiere-de-transport-publics-interurbains.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/amenagement_environnement/decret-rep-ublique-du-cameroun-paix-travail-patrie.pdf",
+      "sha256": "d04d80e1744fb18bbbecff2dcc5aecb8b411e3f0c3d065085a9e40410c4eadd8"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-transfert-competence-aux-regions-en-matiere-durbanisme-et-dhabitat.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/decentralisation/decret-republique-du-cameroun-paix-travail-patrie--502af067.pdf",
+      "sha256": "502af0679b815e0ee9e4aded10974e0348452520f8e9cd19f9afbdb927f7464e"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-transfert-competence-aux-regions-en-matiere-enseignement-secondaire.pdf",
+      "destination": "docs/corpus/07_decret/decentralisation/decret-republique-du-cameroun-paix-travail-patrie-presidence-de-la-republique.pdf",
+      "sha256": "3e480c9e94deb7a4713b57fa85bf45d94f34c8907f4cf2c07f1fb96969fce28e"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/decret-transfert-competences-aux-regions-en-matiere-de-tourisme-et-de-loisirs.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/decentralisation/decret-decret-transfert-competences-aux-regions-en-matiere-de-tourisme-et-de.pdf",
+      "sha256": "12b714ea34b962f304d89167234b70405c12d44baffb1e895be1bfdd4a050231"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/DECRET_N_2018_449_DU_01_AOUT_2018_PORTANT_ORAGANISATION_DU_MINISTERE_DE_LA_DECENTRALISATION_ET_DU_DEVELOPPEMENT_LOCAL.pdf",
+      "destination": "docs/corpus/07_decret/decentralisation/decret-2018449-2018-08-01-portant-organisation-du-ministere-de-la-decentralisation-et-du-develop.pdf",
+      "sha256": "9355659d25b6d3b4deda72af4ca9df6cb88ff4e43509048edb26b1bc1c9569b3"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/DFC18121969FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-dfc18121969fr.pdf",
+      "sha256": "3371437c5e077e6c519845dffdf1a857f80d361f016c5660fbd945aed9689be7"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/DRA15011992FREN.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-dra15011992fren.pdf",
+      "sha256": "d86aeedeb31f6dd6372cf3224078a527ee3173a069329e88f582d310435f2287"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ECL00513042010FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-ecl00513042010fr.pdf",
+      "sha256": "a0bf31901f1d0f2878beeca690611606f38c012afac2dc3637a733d5a9b4712c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ECL01129122006FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-ecl01129122006fr.pdf",
+      "sha256": "87096134a0dc04876659595e261ba1a2861b0b5fa90b9b7d3166b299e5a79f1a"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/EPL201012072017FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-epl201012072017fr.pdf",
+      "sha256": "da3e5cadbd0e134c37b15376c7370b9f82d5e570440a0a6a51212924e5c640ad"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/FPD05727031992FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-fpd05727031992fr.pdf",
+      "sha256": "6224c86815ce22eb9b091293abe89aadd713800f630cd6a4ae6337c0ad53ac32"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/JCL00119032007FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-jcl00119032007fr.pdf",
+      "sha256": "f0473e527cb0f66f9657019378ce307f79ef5619e32d570c7b4d5fdfe5d7b7c8"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/La_Constitution-1996.pdf",
+      "destination": "docs/corpus/01_constitution/electoral_institutionnel/constitution-96-06-1996-01-18-portant-revision-de-la-constitution-du-02-juin-1972-modifiee-et-comple.pdf",
+      "sha256": "19d8a75da671e185cc6f8a43a6aa232ec63da91146aa29336267e15508dcd26d"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/LAW-N-016-OF-23-DEC-2024-ORGANISE-THE-CIVIL-REGISTRATION-SYSTEM-IN-CAMEROON1.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/etat_civil/loi-16-law-n-016-of-23-dec-2024-organise-the-civil-registration-system-in-cam.pdf",
+      "sha256": "a44553a8ea40fdf91f1f48e07fe272cc3196d98f4b1d1e6fa98c038f8b5a7946"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/LAW-N-2024-020-of-23-DEC-2024-ON-LOCAL-TAXATION.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/finances_publiques/loi-2024020-law-n-2024-020-of-23-dec-2024-on-local-taxation.pdf",
+      "sha256": "f207bcbafd7a35b312bfe9c94056c0a76459a7f3aefe27272c7a1dad9071f0df"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/LAW-N°2024016-DU-23122024-ON-CIVIL-REGISTRATION-FACTS.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/etat_civil/loi-2024016-2024-12-23-www-prc-cm-www-prc-cm.pdf",
+      "sha256": "36f587cfaf8722ae1c071a9b943cc65df99162b9509b9f336417917f723a3c6c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/LAW-N°2024020-DU-23122024-ON-LOCAL-TAXATION.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/84397ccb8ee8_LAW-N°2024020-DU-23122024-ON-LOCAL-TAXATION.pdf",
+      "sha256": "84397ccb8ee8590885a948b633ba020efe77fdedaef7532ea0f9c6623297df07"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/LCC11072003FR.pdf",
+      "destination": "docs/corpus/03_loi/fonction_publique/loi-convention-de-l-union-africaine-sur-la-prevention-et-la-lutte-contre-l.pdf",
+      "sha256": "c3af3e1e0aa54492fe9c38833cb08d84c2d8c36f1671bff13a42ad844d876fe6"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/LOI-N-2024-016-DU-23-DEC-2024-PORTANT-ORGANISATION-DU-SYSTEME-DENREGISTREMENT-DES-FAITS-DETAT-CIVIL-AU-CAMEROUN.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/autre/loi-2024016-loi-n-2024-016-du-23-dec-2024-portant-organisation-du-systeme-denregis.pdf",
+      "sha256": "289d63394850daf0961863f7ac2de40294f1b76d8576d8d919fd82f53925805c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/LOI-N-2024-020-du-23-DECEMBDRE-2024-portant-FISCALITE-LOCALE.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/finances_publiques/loi-2024020-loi-n-2024-020-du-23-decembdre-2024-portant-fiscalite-locale.pdf",
+      "sha256": "d79db1295856e7ee690a4c73079d8b875785111cd1371e96818b690a370b6646"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Loi-N°-2019-du-25-avril-2019-fixant-le-nombre-la-proportion-par-categorie-et-le-regime-des-indemnites-des-conseillers-regionaux.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/decentralisation/loi-2019-04-25-loi-n-2019-du-25-avril-2019-fixant-le-nombre-la-proportion-par-categor.pdf",
+      "sha256": "381a6b161ed9bed160649bc346d63fbd1ce5673253d73ef2e72f91eb758c7d62"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/LOI-N°2009_019-DU-15-DEC-2009-PORTANT-FISCALITE-LOCALE.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/finances_publiques/loi-2009019-loi-n-2009-019-du-15-dec-2009-portant-fiscalite-locale.pdf",
+      "sha256": "fbbc3519c5fcb589a8039e690633f32f140ce3502d23eb5188ef8d521e3a0590"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/loi-n°2018-du-11-juillet-2018-portant-regime-financier-de-lEtat.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/finances_publiques/loi-2018-07-11-loi-n-2018-du-11-juillet-2018-portant-regime-financier-de-letat.pdf",
+      "sha256": "abd3dcc52a0ff8a088e9b53a84265d22b5fadcee63b600db6873380c187f0c1c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Loi-N°2024016-DU-23122024-PORTANT-organisation-du-systeme-denregistrement-des-faits-detats-civil.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/7edef45e1ed4_Loi-N°2024016-DU-23122024-PORTANT-organisation-du-systeme-denregistrement-des-faits-detats-civil.pdf",
+      "sha256": "7edef45e1ed4cc224f5e795ef16136cb20788570d6bcc1e34174f23abe83dbd1"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Loi-N°2024020-DU-23122024-PORTANT-FISCALITE-LOCALE.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/finances_publiques/loi-2024020-2024-12-23-portant-fiscalite-locale-le-parlement-a-delibere-et-adopte.pdf",
+      "sha256": "e5c7c10bab2e7d5edc25eb09f9b1015792e8b436c8e390751b273c18c62ff7f1"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/loi-portant-code-electoral.pdf",
+      "destination": "docs/corpus/03_loi/electoral_institutionnel/loi-2013-03-15-elections-cameroon-elecam-code-electoral-dge-code-electorale-fr-v8-bis.pdf",
+      "sha256": "4aef8a2fa1a26cc6531d637563eff5bdbb1cc889082a96ad9f230322e89b6079"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/loi-protection-et-promotion-des-personnes-handicapees.pdf",
+      "destination": "docs/corpus/03_loi/sante_social_education/loi-2010-002-2010-04-13-portant-protection-et-promotion-des-personnes-handicapees.pdf",
+      "sha256": "711f3812c7574d9340ce17a6b81e77a83fe779dd44b75548f421f5724e6c7a42"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Loi_N°2006_012_du_29_decembre_2006_fixant_le_regime_general_des_contrats_de_partenariat.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/autre/loi-2006012-2006-12-29-loi-n-2006-012-du-29-decembre-2006-fixant-le-regime-general-des-contra.pdf",
+      "sha256": "74ea5cd1dd37bf294ff248badabdd7c9ee97bd2887a259ef6d395629d8ea4a6b"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Loi_N°2008_009_du_16_juillet_2008_fixant_le_regime_fiscal_financier_et_comptable_applicable_aux_contrats_de_partenariat.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/autre/loi-2008009-2008-07-16-loi-n-2008-009-du-16-juillet-2008-fixant-le-regime-fiscal-financier-et.pdf",
+      "sha256": "8e47c0f8114a362d9e13c9dffa91855aae5d9ad7e4c3643ac1e108359fbc003f"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Loi_N°2011_008_du_06_mai_2011_d_Orientation_pour_l_Amenagement_et_le_Developpement_Durable_du_Territoire_au_Cameroun.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/amenagement_environnement/loi-2011008-2011-05-06-loi-n-2011-008-du-06-mai-2011-d-orientation-pour-l-amenagement-et-le-d.pdf",
+      "sha256": "d0b7c7ad7692b82c7c8f00f69a3e161dcd1c3f91874499f406ddb65dc03e73d2"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Loi_N°2013_004_du_18_avril_2013_fixant_les_incitations_a_l_investissement_prive_en_Republique_du_Cameroun.pdf",
+      "destination": "docs/corpus/_a_ocriser/03_loi/pme_investissement/loi-2013004-2013-04-18-loi-n-2013-004-du-18-avril-2013-fixant-les-incitations-a-l-investissem.pdf",
+      "sha256": "a661e62c157f6c7660a72e131ce855cf755152ddc3c49a2ca37eac367464581f"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Loi_N°96_06_du_18_janvier_1996_portant_revision_de_la_Constitution_du_02_juin_1972 (1).pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/db0d698d9f37_Loi_N°96_06_du_18_janvier_1996_portant_revision_de_la_Constitution_du_02_juin_1972 (1).pdf",
+      "sha256": "db0d698d9f372167c35428eb3a2df45fc08a4f8e3c1fa7a0c6bbb273e3bc6aea"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Loi_N°96_06_du_18_janvier_1996_portant_revision_de_la_Constitution_du_02_juin_1972.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/5b2ef75364a0_Loi_N°96_06_du_18_janvier_1996_portant_revision_de_la_Constitution_du_02_juin_1972.pdf",
+      "sha256": "5b2ef75364a00950120145c21091ce6acd0ea1ff81ac810aebcfafeefcd7d095"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Manuel-performance-Cameroun_retour-BM-03-10-2024_UGP2_RETOUR-BM_TC_final_04102024_engl_transm.pdf",
+      "destination": "docs/corpus/12_guide_procedure/decentralisation/guide-procedure-2024-10-04-page-1-of-55-republique-du-cameroun-paix-travail-patrie-ministere-de-l-fr-en.pdf",
+      "sha256": "b99a7d9d5197cef3fa729c21949cc3a6b1de84f45d03dd4028685aca82b87040"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/minpostel/decret prc.pdf",
+      "destination": "docs/corpus/07_decret/finances_publiques/decret-republique-du-cameroun-paix-travail-patrie.pdf",
+      "sha256": "d8ed148d353895c053b90a88c30ee2da5990df583b57ea89e5f6c7cef7412e6f"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/minpostel/Decret-2012-1640-PM-du-14-juin-2012.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/numerique_telecoms/decret-2012-06-14-decret-2012-1640-pm-du-14-juin-2012.pdf",
+      "sha256": "272866c0959d3ee048bef99a61d01f8c4288a23e6684af68d11f59d34dfe3b70"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/minpostel/decret-2012-180-antic.pdf",
+      "destination": "docs/corpus/_a_ocriser/07_decret/numerique_telecoms/decret-decret-2012-180-antic.pdf",
+      "sha256": "20d3b6674042ceb5ddc851754ee9cfe26f4b57abb66acef3e80df919bdbd228f"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/minpostel/guide_de_lusager mindcaf.pdf",
+      "destination": "docs/corpus/12_guide_procedure/amenagement_environnement/guide-procedure-cooperation-cameroun-banque-africaine-de-developpement-ministere-des-d.pdf",
+      "sha256": "e10a2a2c689e99b26b4a0b36b93b8d87fdda106a696366761fa122b6c22008df"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/minpostel/Loi_2010-012_cybersecurite_cybercriminalite.pdf",
+      "destination": "docs/corpus/03_loi/numerique_telecoms/loi-2010-012-2010-12-21-republique-du-cameroun-paix-travail-patrie-loi-n-2010-012-du-21-decemb.pdf",
+      "sha256": "7c964708430fe050315dc0291d8eeef1a5991ced496d58e452311758e5df640c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/minpostel/Loi_2013-013_communications_electroniques.pdf",
+      "destination": "docs/corpus/03_loi/numerique_telecoms/loi-2010-013-2010-12-21-republique-du-cameroun-paix-travail-patrie-loi-n-2010-013-du-21-decemb.pdf",
+      "sha256": "849f64c6dab77eb4746566dec6b7b904e6c657dffa613cb7ee9e1935107f8d87"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/minpostel/Plan-Inteegre-dImport-Substitution-Agropastoral-et-Halieutique_version-05.02.2024.pdf",
+      "destination": "docs/corpus/99_autre/amenagement_environnement/autre-2024-02-05-plan-integre-d-import-substitution-agropastoral-et-halieutique-republi-fr-en.pdf",
+      "sha256": "39f9f22e44b85db09b75905919ac95aea5f55e87135362ed8573677e32e60605"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/minpostel/ZEL1116122013FREN.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/numerique_telecoms/autre-zel1116122013fren.pdf",
+      "sha256": "681644847e48d7ae48f03fe62b670fa26f361c6655bc2b1f382c4dbda9968caa"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/MJD38919092012FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-mjd38919092012fr.pdf",
+      "sha256": "4282616f02d325bd8cd769a8862e7d3df56d0d807e81a7b8c1fffab4d2b234fc"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/OJL01529122006FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-ojl01529122006fr.pdf",
+      "sha256": "d1047a343ac3e6e0f406580c948be2b6289f5702d83646846b722daf24b633e0"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/OJL01529122006FRvc.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-ojl01529122006frvc.pdf",
+      "sha256": "431b2df92e5509ea676af048b6de1e6755a6e14b614ec0a7f00e390c7e903a1b"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/OJL02714122011FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-ojl02714122011fr.pdf",
+      "sha256": "e07059631d2b3f1e6225d003c691f74859497a988b5c82d3bb6df84bcdfd0bcb"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ordonnance-du-29-juin-1981.pdf",
+      "destination": "docs/corpus/_a_ocriser/04_ordonnance/etat_civil/ordonnance-81-02-1981-06-29-portant-organisation-de-l-etat-civil-et-diverses-dispositions-relative.pdf",
+      "sha256": "e30724554f2788b18f582333009f746bff83574faf8a1fc92d5036d3ee9eee3b"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/organigramme_fonctionnement_organes_consultatifs_surete_nationale.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/fonction_publique/autre-organigramme-fonctionnement-organes-consultatifs-surete-nationale.pdf",
+      "sha256": "076bbef4f32245c383c14496cd778195e7355c67ac540d40b2c98da1573dd440"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/PJD13103052013FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-pjd13103052013fr.pdf",
+      "sha256": "6c6e5fd345f98ecc027a2828e3be4a56c8712750f4e6b0aba7106df97d1fc325"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/PLL01924122019FR.pdf",
+      "destination": "docs/corpus/03_loi/decentralisation/loi-portant-promotion-cameroun-des-langues-officielles-au-le-parlement-a-d-fr-en.pdf",
+      "sha256": "f93313b87a3960d6c484d91f77c7bff0d1490f9d6bd795a2024ee988cc8bf0eb"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/PPL00727072005FREN.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-ppl00727072005fren.pdf",
+      "sha256": "6a304614610ad9043cdf2ebefce76980921bc72b3cfe5126ae7ad755ff7cd9ef"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/RATL2823122014FREN.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-ratl2823122014fren.pdf",
+      "sha256": "86e798784077273c6849407fc1f9c02317fe0a6fb7d3e4105b944907ddffa8c4"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/RFL02114071980FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-rfl02114071980fr.pdf",
+      "sha256": "f70629556a384e3b19258cae52b0e57f9a7215db00970342c4ef1d70d211f876"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/RICPL179092014FREN.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-ricpl179092014fren.pdf",
+      "sha256": "63343345f74aa796e94b064c4a60ca2335bcafd799b0005635d29fe6c787613b"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-000004-Anglais-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/3c7dd2e9310a_Scan-000004-Anglais-1.pdf",
+      "sha256": "3c7dd2e9310a268cf5e7f799d1d2504881cec06657b66419c8ac36cd78aeaabc"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-000004-Anglais.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-scan-000004-anglais-en.pdf",
+      "sha256": "3c7dd2e9310a268cf5e7f799d1d2504881cec06657b66419c8ac36cd78aeaabc"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000002-1-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/b3188cd41c76_Scan-Arrete-000002-1-1.pdf",
+      "sha256": "b3188cd41c767ebc6bb4595e88f4517d545375e1ad97c939cf7bbbd06ab567f9"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000002-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/b3188cd41c76_Scan-Arrete-000002-1.pdf",
+      "sha256": "b3188cd41c767ebc6bb4595e88f4517d545375e1ad97c939cf7bbbd06ab567f9"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000002-2.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/b3188cd41c76_Scan-Arrete-000002-2.pdf",
+      "sha256": "b3188cd41c767ebc6bb4595e88f4517d545375e1ad97c939cf7bbbd06ab567f9"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000002-3.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/b3188cd41c76_Scan-Arrete-000002-3.pdf",
+      "sha256": "b3188cd41c767ebc6bb4595e88f4517d545375e1ad97c939cf7bbbd06ab567f9"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000002-Anglais-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/f55f01f5f166_Scan-Arrete-000002-Anglais-1.pdf",
+      "sha256": "f55f01f5f166e52f409ff6b539dbd5e8db9019dbed7fe04c7e105c7a8eec8b18"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000002-Anglais-2.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/f55f01f5f166_Scan-Arrete-000002-Anglais-2.pdf",
+      "sha256": "f55f01f5f166e52f409ff6b539dbd5e8db9019dbed7fe04c7e105c7a8eec8b18"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000002-Anglais-3.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/f55f01f5f166_Scan-Arrete-000002-Anglais-3.pdf",
+      "sha256": "f55f01f5f166e52f409ff6b539dbd5e8db9019dbed7fe04c7e105c7a8eec8b18"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000002-Anglais.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-scan-arrete-000002-anglais-en.pdf",
+      "sha256": "f55f01f5f166e52f409ff6b539dbd5e8db9019dbed7fe04c7e105c7a8eec8b18"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000002.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-scan-arrete-000002.pdf",
+      "sha256": "b3188cd41c767ebc6bb4595e88f4517d545375e1ad97c939cf7bbbd06ab567f9"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000003-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/a30ca092bad5_Scan-Arrete-000003-1.pdf",
+      "sha256": "a30ca092bad594c4c735a04645d3b233fde95570eb212380db9361f403c6d265"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000003-Anglais-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/465a557a2ffb_Scan-Arrete-000003-Anglais-1.pdf",
+      "sha256": "465a557a2ffb8c184a9a09a1b9bb935c029a90752c25b3e27026e300ed4ef318"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000003-Anglais.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-scan-arrete-000003-anglais-en.pdf",
+      "sha256": "465a557a2ffb8c184a9a09a1b9bb935c029a90752c25b3e27026e300ed4ef318"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000003.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-scan-arrete-000003.pdf",
+      "sha256": "a30ca092bad594c4c735a04645d3b233fde95570eb212380db9361f403c6d265"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000004-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/3acbd7f15995_Scan-Arrete-000004-1.pdf",
+      "sha256": "3acbd7f159952affe2ef89b87f2ff83c29836bd16a191b60ce124a5ba5c93f53"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000004.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-scan-arrete-000004.pdf",
+      "sha256": "3acbd7f159952affe2ef89b87f2ff83c29836bd16a191b60ce124a5ba5c93f53"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000005-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/3277d40c000d_Scan-Arrete-000005-1.pdf",
+      "sha256": "3277d40c000d99c1baaec2081d378f0d479712c1132a07fd5df2e90ee07f7627"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000005-Anglais-1.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/805c7b4ddecd_Scan-Arrete-000005-Anglais-1.pdf",
+      "sha256": "805c7b4ddecd62c5cb878f71c071f976087c60d0a87bd4b9a24fbe0ddaf4c286"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000005-Anglais-2.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/805c7b4ddecd_Scan-Arrete-000005-Anglais-2.pdf",
+      "sha256": "805c7b4ddecd62c5cb878f71c071f976087c60d0a87bd4b9a24fbe0ddaf4c286"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000005-Anglais-3.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/805c7b4ddecd_Scan-Arrete-000005-Anglais-3.pdf",
+      "sha256": "805c7b4ddecd62c5cb878f71c071f976087c60d0a87bd4b9a24fbe0ddaf4c286"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000005-Anglais.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-scan-arrete-000005-anglais-en.pdf",
+      "sha256": "805c7b4ddecd62c5cb878f71c071f976087c60d0a87bd4b9a24fbe0ddaf4c286"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Scan-Arrete-000005.pdf",
+      "destination": "docs/corpus/_a_ocriser/08_arrete/autre/arrete-scan-arrete-000005.pdf",
+      "sha256": "3277d40c000d99c1baaec2081d378f0d479712c1132a07fd5df2e90ee07f7627"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/Statut_special_corps_fonctionnaires_surete_nationale.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/fonction_publique/autre-statut-special-corps-fonctionnaires-surete-nationale.pdf",
+      "sha256": "38a4a8ec780c462e358cb762a6eef0c2182766ecdf09db487da0c96f4089b93a"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/STC20121988FR.pdf",
+      "destination": "docs/corpus/06_convention/justice_penal/convention-internationale-c-o-n-v-e-n-t-i-o-n-d-e-s-n-a-t-i-o-n-s-u-n-i-e-s-c-o-n-t-r-e-l-e-t-r.pdf",
+      "sha256": "f0e1a77ce2cbf24dce155390a64378b0aa12c22820f43fab2bbe82e60f940d7c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/TEL1329122005FREN.pdf",
+      "destination": "docs/corpus/99_autre/numerique_telecoms/autre-98-014-2005-12-29-modifiant-et-completant-certaines-dispositions-de-la-loi-n-98-014-du-1-fr-en.pdf",
+      "sha256": "ec43924075768019e38dc8dc97e1f9acd225f7e837833a3592dd4ff4f8f5f146"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/TEL1529122005FREN.pdf",
+      "destination": "docs/corpus/03_loi/electoral_institutionnel/loi-2005-12-29-loi-11-2005-15-en-date-du-29-decembre-2005-rela-tive-a-la-lutte-contre-fr-en.pdf",
+      "sha256": "259050d4829864f7a568f93d66be203610e58c57297d38e6ab091b9f249eea83"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/TFD48116122005FREN (1).pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/f7c6ed4c9de5_TFD48116122005FREN (1).pdf",
+      "sha256": "f7c6ed4c9de53ab5618671f5444f06b4d7de8cb20cde733dac21e3e6b4dfc650"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/TFD48116122005FREN.pdf",
+      "destination": "docs/corpus/07_decret/amenagement_environnement/decret-2005-481-2006-01-01-modifiant-et-completant-certaines-dispositions-du-decret-n-76-165-du-2-fr-en.pdf",
+      "sha256": "f7c6ed4c9de53ab5618671f5444f06b4d7de8cb20cde733dac21e3e6b4dfc650"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/TPL02414122011FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-tpl02414122011fr.pdf",
+      "sha256": "352cd24b767af9034c17e0454e91c4f85df41096cf2ad09cfbf317cebb634e34"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/TRL01729122006FR.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-trl01729122006fr.pdf",
+      "sha256": "d36b8264ad4e714433c064daeb76b2fb1600751257b1c8251871d51059eeff1c"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/UBD58324112017FR.pdf",
+      "destination": "docs/corpus/07_decret/sante_social_education/decret-93-034-1993-01-19-modifiant-et-completant-certaines-dispositions-du-decret-n-93-034-du-1.pdf",
+      "sha256": "5fe2cc64438ec18976bba18a51399f6de7058c438bafb96bde6044d145fa03ba"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/UBdD58224112017FR.pdf",
+      "destination": "docs/corpus/07_decret/sante_social_education/decret-2011-03-08-modifiant-et-completant-certaines-dispositions-du-decret-n-2011-045-du.pdf",
+      "sha256": "f715c150bb206590be87329f30729fb49f7a6e3e84e41e854fa994e8ee493c50"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/justice/ZEL1116122013FREN.pdf",
+      "destination": "docs/corpus/_quarantaine/doublons/681644847e48_ZEL1116122013FREN.pdf",
+      "sha256": "681644847e48d7ae48f03fe62b670fa26f361c6655bc2b1f382c4dbda9968caa"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/minpmesa/loi-portant-promotion-des-pme-au-cameroun-_1_.pdf",
+      "destination": "docs/corpus/03_loi/pme_investissement/loi-2010-001-2010-04-13-portant-promotion-des-petites-et-moyennes-entreprises-au-cameroun.pdf",
+      "sha256": "e664d5f1ccfccd9fc0b0728151024087a3cfbe07fe45883e0b240d6d66352205"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/minpmesa/loipme2015.pdf",
+      "destination": "docs/corpus/_a_ocriser/99_autre/autre/autre-loipme2015.pdf",
+      "sha256": "159c2063af2c72e60d72dd94e60aed5e135f14df5952fbc016645632722d826f"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/minpmesa/MyBusiness.cm_Instruction-du-PM-13Juin2016.pdf",
+      "destination": "docs/corpus/_a_ocriser/09_circulaire/autre/circulaire-mybusiness-cm-instruction-du-pm-13juin2016.pdf",
+      "sha256": "7937a41e6d326ba1067714708c21c657b3a9f4ac7f3a8b574fad1cb9d15bcfd7"
+    },
+    {
+      "action": "déplacé",
+      "source": "docs/ToChunks/minpmesa/OHADA-AU-Droit-commercial.pdf",
+      "destination": "docs/corpus/05_acte_ohada/pme_investissement/acte-ohada-chapitre-preliminaire-champ-d-application-livre-i-statut-du-commercant-fr-en.pdf",
+      "sha256": "e0b79ec5dd91c73daf49b415f7f091b3c39c52e7c1996cb5fa61872545c0d8d0"
+    }
+  ]
+}

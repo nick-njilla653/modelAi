@@ -40,7 +40,9 @@ services:
       # LLM (Ollama)
       - LLM_PROVIDER=ollama
       - LLM_BASE_URL=http://ollama:11434
-      - LLM_MODEL=llama3.2:latest
+      - LLM_MODEL=qwen2.5:7b-instruct
+      - LLM_MAX_TOKENS=2048
+      - LLM_NUM_CTX=8192
       # Embedding
       - EMBEDDING_PROVIDER=ollama
       - EMBEDDING_MODEL=mxbai-embed-large
@@ -67,7 +69,16 @@ services:
       - .:/app
       - govai_storage:/app/storage
       - govai_logs:/app/logs
-      - govai_eval:/app/eval
+      # `eval/` est monté depuis l'hôte, non dans un volume nommé.
+      #
+      # Avec un volume nommé, `eval/` vu du conteneur n'était pas le dossier de
+      # l'hôte : tout rapport ou jeu de questions écrit par `docker exec`
+      # atterrissait dans le volume et restait invisible dans l'éditeur, le
+      # dépôt et les sauvegardes. Il fallait un `docker cp` pour le récupérer —
+      # et s'en souvenir. Les jeux de questions annotés étant le livrable le
+      # plus coûteux à reconstituer (action D01 : deux juristes), ils doivent
+      # vivre dans l'arborescence versionnée.
+      - ./eval:/app/eval
     depends_on:
       postgres:
         condition: service_healthy
@@ -89,9 +100,9 @@ services:
       resources:
         limits:
           cpus: "2.0"
-          memory: 1G
+          memory: 2G
         reservations:
-          memory: 512M
+          memory: 1G
     restart: unless-stopped
     networks:
       - govai
@@ -263,20 +274,20 @@ services:
       resources:
         limits:
           cpus: "4.0"
-          memory: 6G
+          memory: 9G
         reservations:
-          memory: 3G
+          memory: 4G
+          # GPU NVIDIA : Ollama décharge automatiquement autant de couches que
+          # la VRAM le permet, et bascule le reste sur CPU. Retirer ce bloc si
+          # la machine cible n'a pas de GPU NVIDIA (le conteneur refuserait de
+          # démarrer).
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
     restart: unless-stopped
     networks:
       - govai
-    # Pour GPU (décommenter si NVIDIA disponible au CENADI) :
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: 1
-    #           capabilities: [gpu]
 
   # ── Neo4j (Graphe de connaissances juridiques) ──────────────────────────────
   neo4j:
@@ -322,7 +333,7 @@ services:
     entrypoint: >
       sh -c "
         echo 'Pulling LLM model...' &&
-        curl -s -X POST http://ollama:11434/api/pull -d '{\"name\":\"llama3.2:latest\"}' &&
+        curl -s -X POST http://ollama:11434/api/pull -d '{\"name\":\"qwen2.5:7b-instruct\"}' &&
         echo 'Pulling embedding model...' &&
         curl -s -X POST http://ollama:11434/api/pull -d '{\"name\":\"mxbai-embed-large\"}' &&
         echo 'Models ready.'
@@ -343,6 +354,11 @@ volumes:
   neo4j_logs:
   govai_storage:
   govai_logs:
+  # `govai_eval` n'est plus monté : `eval/` est désormais lié au dossier de
+  # l'hôte. La déclaration est conservée le temps de s'assurer que le volume ne
+  # retient rien d'unique — il a été comparé au dossier de l'hôte le
+  # 22 novembre 2026, sans écart — puis elle pourra être supprimée avec
+  # `docker volume rm govai2-sprint3_govai_eval`.
   govai_eval:
 
 # ── Réseau isolé ─────────────────────────────────────────────────────────────

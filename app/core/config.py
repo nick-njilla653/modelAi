@@ -64,10 +64,17 @@ class Settings(BaseSettings):
     # ── LLM ──────────────────────────────────────────────────────────────────
     llm_provider: Literal["ollama", "openai-compatible"] = "ollama"
     llm_base_url: str = "http://localhost:11434"
-    llm_model: str = "llama3.2:latest"
+    llm_model: str = "qwen2.5:7b-instruct"
     llm_temperature: float = 0.1
-    llm_max_tokens: int = 512
-    llm_timeout: int = 300
+    llm_max_tokens: int = 2048
+    # Fenêtre de contexte explicite : doit couvrir prompt système + extraits + réponse.
+    # La valeur par défaut d'Ollama tronque silencieusement le prompt.
+    llm_num_ctx: int = 8192
+    llm_repeat_penalty: float = 1.1
+    # Doit couvrir llm_max_tokens au débit réel du modèle : un 7B sur CPU/GPU
+    # partiel tourne à ~2 tok/s, soit ~1000 s pour 2048 tokens. Un timeout plus
+    # court rend llm_max_tokens inatteignable et fait échouer la requête.
+    llm_timeout: int = 1200
     llm_stream: bool = True
 
     # ── Embedding ─────────────────────────────────────────────────────────────
@@ -122,14 +129,38 @@ class Settings(BaseSettings):
     session_history_max_turns: int = 5
 
     # ── Web Search Fallback (Sprint 3) ────────────────────────────────────────
-    web_search_enabled: bool = False   # opt-in (souveraineté numérique)
-    web_search_max_results: int = 3
-    web_search_region: str = "fr-FR"
+    # Activée : la recherche est restreinte à une liste blanche de sources
+    # officielles camerounaises (app/services/websearch/official_sources.py),
+    # ce qui lève l'objection de souveraineté qui justifiait l'opt-in.
+    web_search_enabled: bool = True
+    web_search_max_results: int = 5
+    # La région n'est plus configurable : « fr-FR » désigne la France et
+    # détournait la recherche vers ses administrations. Le service impose la
+    # région mondiale, seule à laisser remonter les domaines camerounais.
 
     # ── Évaluation ───────────────────────────────────────────────────────────
     eval_dataset_path: str = "./eval/datasets/qa_bilingual_annotated.json"
     eval_reports_path: str = "./eval/reports"
     eval_top_k_values: str = "1,3,5,10"
+
+    # ── Banc de mesure (lot L0 : F02 et F04) ──────────────────────────────────
+    # Désactivé par défaut : l'instrumentation fine coûte un fil
+    # d'échantillonnage par requête et une écriture de trace, acceptables sur un
+    # banc, pas en service courant. Le profil `docker-compose.bench.yml` les
+    # active.
+    #
+    # F02 — relevé des ressources pendant la requête.
+    bench_resource_sampling: bool = False
+    bench_sample_interval_ms: int = 250
+    # F04 — écriture d'une trace recalculable par requête.
+    bench_trace_enabled: bool = False
+    bench_trace_path: str = "./storage/traces"
+    #: Nombre de caractères de contexte conservés par passage dans la trace.
+    #: Zéro conserve le passage entier — nécessaire pour recalculer un score de
+    #: groundedness hors ligne, coûteux en espace.
+    bench_trace_context_chars: int = 0
+    #: Étiquette de la campagne, reportée dans chaque trace pour les regrouper.
+    bench_run_label: str = ""
 
     # ── Logging ───────────────────────────────────────────────────────────────
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
@@ -169,6 +200,7 @@ class Settings(BaseSettings):
             self.documents_path,
             self.ocr_cache_path,
             self.model_cache_path,
+            self.bench_trace_path,
         ]:
             Path(path_str).mkdir(parents=True, exist_ok=True)
         Path("./logs").mkdir(parents=True, exist_ok=True)

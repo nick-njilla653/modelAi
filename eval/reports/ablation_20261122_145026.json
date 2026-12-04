@@ -1,0 +1,213 @@
+{
+  "timestamp": "2026-11-22T14:50:26.086257+00:00",
+  "num_queries": 26,
+  "dataset": "eval/datasets/qa_bilingual_annotated.json",
+  "baselines": [
+    {
+      "baseline_id": "B0",
+      "description": "BM25 seul (Elasticsearch)",
+      "mode": "retrieval",
+      "mrr": 0.6914,
+      "hit_rate_at_k": {
+        "1": 0.5769,
+        "3": 0.7692,
+        "5": 0.8462,
+        "10": 0.8846
+      },
+      "ndcg_at_k": {
+        "1": 0.5769,
+        "3": 0.6545,
+        "5": 0.6877,
+        "10": 0.6955
+      },
+      "recall_at_k": {
+        "1": 0.5192,
+        "3": 0.6923,
+        "5": 0.7692,
+        "10": 0.7885
+      },
+      "error_rate": 0.0,
+      "retrieval_latency": {
+        "p50_ms": 60.6,
+        "p75_ms": 75.1,
+        "p95_ms": 401.9,
+        "p99_ms": 1544.9,
+        "mean_ms": 151.2,
+        "min_ms": 26.3,
+        "max_ms": 1912.4,
+        "count": 26,
+        "meets_constraints": {
+          "p50_le_5s": true,
+          "p95_le_15s": true
+        }
+      }
+    },
+    {
+      "baseline_id": "B1",
+      "description": "Dense seul (mxbai-embed-large / Milvus)",
+      "mode": "retrieval",
+      "mrr": 0.6363,
+      "hit_rate_at_k": {
+        "1": 0.5,
+        "3": 0.6923,
+        "5": 0.9231,
+        "10": 0.9615
+      },
+      "ndcg_at_k": {
+        "1": 0.5,
+        "3": 0.5119,
+        "5": 0.6042,
+        "10": 0.6313
+      },
+      "recall_at_k": {
+        "1": 0.3846,
+        "3": 0.5577,
+        "5": 0.7692,
+        "10": 0.8462
+      },
+      "error_rate": 0.0,
+      "retrieval_latency": {
+        "p50_ms": 147.1,
+        "p75_ms": 185.8,
+        "p95_ms": 523.0,
+        "p99_ms": 722.3,
+        "mean_ms": 193.2,
+        "min_ms": 99.7,
+        "max_ms": 759.1,
+        "count": 26,
+        "meets_constraints": {
+          "p50_le_5s": true,
+          "p95_le_15s": true
+        }
+      }
+    },
+    {
+      "baseline_id": "B2",
+      "description": "Hybride BM25 + dense, fusion RRF, sans reranking",
+      "mode": "retrieval",
+      "mrr": 0.7077,
+      "hit_rate_at_k": {
+        "1": 0.5769,
+        "3": 0.8462,
+        "5": 0.9231,
+        "10": 0.9231
+      },
+      "ndcg_at_k": {
+        "1": 0.5769,
+        "3": 0.6472,
+        "5": 0.6915,
+        "10": 0.699
+      },
+      "recall_at_k": {
+        "1": 0.4808,
+        "3": 0.7115,
+        "5": 0.8077,
+        "10": 0.8269
+      },
+      "error_rate": 0.0,
+      "retrieval_latency": {
+        "p50_ms": 130.2,
+        "p75_ms": 146.3,
+        "p95_ms": 191.5,
+        "p99_ms": 196.7,
+        "mean_ms": 134.4,
+        "min_ms": 91.9,
+        "max_ms": 197.8,
+        "count": 26,
+        "meets_constraints": {
+          "p50_le_5s": true,
+          "p95_le_15s": true
+        }
+      }
+    }
+  ],
+  "comparaisons_appariees": {
+    "method": "bootstrap apparié sur le rang réciproque par question, 10 000 rééchantillonnages, graine fixée",
+    "margin_mrr": 0.02,
+    "note": "Un verdict « non_concluant » signifie que l'intervalle traverse la marge : le jeu ne suffit pas à trancher. Sur 26 questions c'est l'issue attendue pour des écarts modestes.",
+    "comparisons": [
+      {
+        "metric": "rang_reciproque",
+        "baseline": "B0",
+        "variant": "B1",
+        "n_pairs": 26,
+        "excluded_pairs": 0,
+        "baseline_mean": 0.691392,
+        "variant_mean": 0.636264,
+        "mean_difference": -0.055128,
+        "median_difference": 0.0,
+        "ci": {
+          "low": -0.237271,
+          "high": 0.134524,
+          "level": 0.95,
+          "method": "bootstrap apparié sur les questions"
+        },
+        "margin": 0.02,
+        "higher_is_better": true,
+        "verdict": "non_concluant",
+        "per_group": {
+          "en": {
+            "n_pairs": 11,
+            "mean_difference": 0.191558,
+            "ci": {
+              "low": -0.045455,
+              "high": 0.441558
+            },
+            "verdict": "non_concluant"
+          },
+          "fr": {
+            "n_pairs": 15,
+            "mean_difference": -0.236032,
+            "ci": {
+              "low": -0.455556,
+              "high": -0.016667
+            },
+            "verdict": "non_concluant"
+          }
+        },
+        "note": "Écart calculé question par question, puis rééchantillonné. Ce n'est pas la différence de deux agrégats : la différence des médianes n'est pas la médiane des différences."
+      },
+      {
+        "metric": "rang_reciproque",
+        "baseline": "B1",
+        "variant": "B2",
+        "n_pairs": 26,
+        "excluded_pairs": 0,
+        "baseline_mean": 0.636264,
+        "variant_mean": 0.707692,
+        "mean_difference": 0.071429,
+        "median_difference": 0.0,
+        "ci": {
+          "low": -0.051648,
+          "high": 0.192949,
+          "level": 0.95,
+          "method": "bootstrap apparié sur les questions"
+        },
+        "margin": 0.02,
+        "higher_is_better": true,
+        "verdict": "non_concluant",
+        "per_group": {
+          "en": {
+            "n_pairs": 11,
+            "mean_difference": -0.080303,
+            "ci": {
+              "low": -0.257576,
+              "high": 0.090909
+            },
+            "verdict": "non_concluant"
+          },
+          "fr": {
+            "n_pairs": 15,
+            "mean_difference": 0.182698,
+            "ci": {
+              "low": 0.048254,
+              "high": 0.326032
+            },
+            "verdict": "non_regression"
+          }
+        },
+        "note": "Écart calculé question par question, puis rééchantillonné. Ce n'est pas la différence de deux agrégats : la différence des médianes n'est pas la médiane des différences."
+      }
+    ]
+  }
+}

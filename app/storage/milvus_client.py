@@ -4,6 +4,7 @@ Gère la collection govai_chunks avec index HNSW + COSINE.
 """
 from __future__ import annotations
 
+import uuid
 from typing import Any, Optional
 
 from pymilvus import (
@@ -53,6 +54,8 @@ def get_collection_schema(dim: int) -> CollectionSchema:
         FieldSchema(name="doc_type", dtype=DataType.VARCHAR, max_length=64),
         FieldSchema(name="institution", dtype=DataType.VARCHAR, max_length=256),
         FieldSchema(name="jurisdiction", dtype=DataType.VARCHAR, max_length=256),
+        # Référence citable du chunk (« Article 103 »), extraite à l'ingestion.
+        FieldSchema(name="article_ref", dtype=DataType.VARCHAR, max_length=64),
         FieldSchema(name="embedding", dtype=DataType.FLOAT_VECTOR, dim=dim),
     ]
     return CollectionSchema(
@@ -90,6 +93,30 @@ def ensure_collection() -> Collection:
     return _collection
 
 
+def drop_collection() -> bool:
+    """
+    Supprime la collection de chunks.
+
+    Nécessaire lorsque le schéma évolue : Milvus ne permet pas d'ajouter un champ
+    à une collection existante, la collection doit être recréée puis réindexée.
+
+    Returns:
+        True si une collection a effectivement été supprimée.
+    """
+    global _collection
+    settings = get_settings()
+    collection_name = settings.milvus_collection_chunks
+
+    _collection = None
+    if not utility.has_collection(collection_name):
+        logger.info("milvus_collection_absent", name=collection_name)
+        return False
+
+    utility.drop_collection(collection_name)
+    logger.warning("milvus_collection_dropped", name=collection_name)
+    return True
+
+
 def insert_chunks(
     chunk_ids: list[str],
     doc_ids: list[str],
@@ -101,13 +128,15 @@ def insert_chunks(
     doc_types: list[str],
     institutions: list[str],
     jurisdictions: list[str],
+    article_refs: list[str],
     embeddings: list[list[float]],
 ) -> list[int]:
     """Insère des chunks dans Milvus. Retourne les IDs auto-générés."""
     collection = ensure_collection()
     data = [
         chunk_ids, doc_ids, contents, sources, languages, pages,
-        chunk_indexes, doc_types, institutions, jurisdictions, embeddings,
+        chunk_indexes, doc_types, institutions, jurisdictions, article_refs,
+        embeddings,
     ]
     result = collection.insert(data)
     collection.flush()
@@ -135,7 +164,7 @@ def search_dense(
         output_fields=[
             "chunk_id", "doc_id", "content", "source",
             "language", "page", "chunk_index", "doc_type",
-            "institution", "jurisdiction",
+            "institution", "jurisdiction", "article_ref",
         ],
     )
 
@@ -153,16 +182,90 @@ def search_dense(
             "doc_type": hit.entity.get("doc_type", ""),
             "institution": hit.entity.get("institution", ""),
             "jurisdiction": hit.entity.get("jurisdiction", ""),
+            "article_ref": hit.entity.get("article_ref", ""),
             "dense_score": float(hit.score),
         })
     return hits
 
 
-def delete_by_doc_id(doc_id: str) -> None:
-    """Supprime tous les chunks d'un document."""
+def _doc_id_expr(doc_id: str) -> str:
+    """
+    Expression de filtrage Milvus pour un document, identifiant validé.
+
+    L'identifiant était auparavant interpolé tel quel dans l'expression. Il
+    arrive du chemin de l'URL : une valeur contenant un guillemet refermait la
+    chaîne et le reste était interprété comme du filtre — « a" or doc_id != "x »
+    désigne alors tout autre chose que le document demandé, et l'expression
+    porte sur une suppression. Les identifiants de documents sont des UUID
+    produits par l'application ; on exige donc cette forme plutôt que
+    d'échapper une syntaxe dont les règles ne sont pas les nôtres.
+    """
+    try:
+        canonical = str(uuid.UUID(str(doc_id)))
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise ValueError(
+            f"identifiant de document invalide (UUID attendu) : {doc_id!r}"
+        ) from exc
+    return f'doc_id == "{canonical}"'
+
+
+def delete_by_chunk_ids(chunk_ids: list[str]) -> int:
+    """
+    Supprime des chunks nommément, et rend le nombre supprimé.
+
+    Sert à purger les orphelins que la réconciliation relève : des entrées que
+    l'index détient et que la source de vérité ignore. Les supprimer par
+    document ne conviendrait pas, puisque leur document n'existe plus — c'est
+    précisément ce qui les a laissées en place.
+
+    Les identifiants sont validés en UUID avant d'entrer dans l'expression,
+    pour la même raison que `_doc_id_expr` : un guillemet dans la valeur
+    refermerait la chaîne et le reste porterait sur autre chose, sur une
+    suppression.
+    """
+    if not chunk_ids:
+        return 0
+    canonical: list[str] = []
+    for chunk_id in chunk_ids:
+        try:
+            canonical.append(str(uuid.UUID(str(chunk_id))))
+        except (ValueError, AttributeError, TypeError) as exc:
+            raise ValueError(
+                f"identifiant de chunk invalide (UUID attendu) : {chunk_id!r}"
+            ) from exc
     collection = ensure_collection()
-    collection.delete(expr=f'doc_id == "{doc_id}"')
-    logger.info("milvus_chunks_deleted", doc_id=doc_id)
+    quoted = ", ".join(f'"{value}"' for value in canonical)
+    result = collection.delete(expr=f"chunk_id in [{quoted}]")
+    deleted = int(getattr(result, "delete_count", 0) or 0)
+    logger.info("milvus_chunks_deleted_by_id", requested=len(canonical), count=deleted)
+    return deleted
+
+
+def count_by_doc_id(doc_id: str) -> int:
+    """
+    Nombre de chunks qu'une collection détient pour un document.
+
+    Sert de point de comparaison avant et après une suppression : sans lui,
+    « rien supprimé » ne se distingue pas d'un succès.
+    """
+    collection = ensure_collection()
+    rows = collection.query(expr=_doc_id_expr(doc_id), output_fields=["chunk_id"])
+    return len(rows)
+
+
+def delete_by_doc_id(doc_id: str) -> int:
+    """
+    Supprime tous les chunks d'un document, et rend le nombre supprimé.
+
+    Rendait `None` auparavant, en jetant le `MutationResult` : l'appelant
+    n'avait aucun moyen de distinguer une suppression effective d'un appel sans
+    effet, et la route de suppression annonçait le succès sans rien vérifier.
+    """
+    collection = ensure_collection()
+    result = collection.delete(expr=_doc_id_expr(doc_id))
+    deleted = int(getattr(result, "delete_count", 0) or 0)
+    logger.info("milvus_chunks_deleted", doc_id=doc_id, count=deleted)
+    return deleted
 
 
 def check_milvus_connection() -> bool:

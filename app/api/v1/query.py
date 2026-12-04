@@ -11,9 +11,11 @@ from typing import AsyncGenerator
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
+from app.api.deps import current_usager
 from app.core.dependencies import get_orchestrator_dep, get_audit_dep
 from app.core.logging import get_logger
 from app.models.schemas import QueryRequest, QueryResponse
+from app.services.auth.user_service import Account
 
 router = APIRouter(tags=["query"])
 logger = get_logger(__name__)
@@ -31,13 +33,21 @@ logger = get_logger(__name__)
 async def query(
     request: QueryRequest,
     http_request: Request,
+    account: Account = Depends(current_usager),
     orchestrator=Depends(get_orchestrator_dep),
     audit=Depends(get_audit_dep),
 ) -> QueryResponse:
     """
     Pipeline complet :
     PERCEVOIR → COMPRENDRE → DÉLIBÉRER → AGIR (RAG) → GÉNÉRER → VÉRIFIER → ADAPTER
+
+    L'identité vient du jeton, jamais du corps de la requête (action M01) : le
+    champ `user_id` que le client pouvait remplir à sa guise est écrasé par
+    celle du compte authentifié. C'est ce champ qui rattache la conversation à
+    son propriétaire, et le laisser au client revenait à laisser chacun
+    déclarer qui il est.
     """
+    request.user_id = account.id
     trace_id = http_request.headers.get("X-Trace-ID", str(uuid.uuid4()))
     start = time.perf_counter()
 
@@ -83,6 +93,7 @@ async def query(
 )
 async def query_stream(
     request: QueryRequest,
+    account: Account = Depends(current_usager),
     orchestrator=Depends(get_orchestrator_dep),
 ) -> StreamingResponse:
     """
@@ -92,7 +103,12 @@ async def query_stream(
     n'est pas un confort mais la condition d'utilisabilité de l'interface.
     Les citations n'arrivent qu'à la fin — elles se déduisent des références
     réellement écrites, donc du texte complet.
+
+    Comme pour `/query`, l'identité vient du jeton et écrase le `user_id` du
+    corps de la requête (action M01).
     """
+    request.user_id = account.id
+
     import json as _json
 
     # Séparateur d'événement SSE : deux sauts de ligne closent un message.

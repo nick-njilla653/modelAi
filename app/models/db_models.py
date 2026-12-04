@@ -31,6 +31,59 @@ def _uuid() -> str:
     return str(uuid.uuid4())
 
 
+# ── Comptes ───────────────────────────────────────────────────────────────────
+
+class User(Base):
+    """
+    Table users — comptes authentifiés (action M01).
+
+    Il n'existait aucune table de comptes : l'identité se résumait à un
+    `user_id` que le client fournissait dans sa requête, et que rien ne
+    vérifiait ni même n'enregistrait.
+
+    Deux colonnes distinguent soigneusement les deux notions que le mot
+    « profil » confondait :
+
+      — `role` est un droit : ce que le compte peut atteindre. Il n'est pas
+        choisi par son titulaire et ne figure pas dans son interface de
+        rédaction ;
+      — `redaction_style` est une préférence d'écriture, que son titulaire
+        change quand il veut depuis le composeur. Elle n'accorde aucun droit.
+
+    `username` est **enregistré en minuscules**, et la contrainte d'unicité
+    porte donc sur la forme normalisée. Deux comptes « Nicol » et « nicol »
+    seraient deux identités pour la base et une seule pour qui s'y connecte :
+    l'un des deux pourrait se voir refuser son mot de passe sans comprendre, ou
+    pire, atteindre les conversations de l'autre. Normaliser à l'écriture vaut
+    mieux qu'un index fonctionnel : la recherche par nom reste une égalité
+    simple, et la règle est vérifiable sans interroger PostgreSQL.
+    Le nom tel que saisi est conservé dans `display_name`.
+    """
+
+    __tablename__ = "users"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    username: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
+    display_name: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
+    email: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
+    password_hash: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
+    role: Mapped[str] = mapped_column(String(32), nullable=False, default="usager")
+    #: Préférence de style, pas un droit. Voir `app.models.domain.UserProfile`.
+    redaction_style: Mapped[str] = mapped_column(String(32), nullable=False, default="citizen")
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    last_login_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+    __table_args__ = (Index("ix_users_role", "role"),)
+
+    def __repr__(self) -> str:  # pragma: no cover — confort de débogage
+        return f"<User id={self.id!r} username={self.username!r} role={self.role!r}>"
+
+
 # ── Documents ─────────────────────────────────────────────────────────────────
 
 class Document(Base):

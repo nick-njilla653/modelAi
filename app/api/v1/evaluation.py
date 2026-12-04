@@ -5,10 +5,17 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
 
+from app.api.deps import require_administrateur
+
 from app.core.logging import get_logger
 from app.models.schemas import EvaluationRequest
 
-router = APIRouter(tags=["evaluation"])
+# Toutes les routes d'évaluation exigent le rang administrateur (action M01) :
+# elles lancent des mesures coûteuses sur l'installation et rendent les
+# résultats détaillés de ses baselines. La dépendance est posée sur le
+# routeur, et non répétée route par route : une route ajoutée plus tard est
+# alors protégée sans que personne n'ait à y penser.
+router = APIRouter(tags=["evaluation"], dependencies=[require_administrateur])
 logger = get_logger(__name__)
 
 

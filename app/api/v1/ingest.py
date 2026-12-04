@@ -19,11 +19,20 @@ from fastapi import (
 )
 
 from app.core.dependencies import get_audit_dep
+from app.api.deps import require_gestionnaire
 from app.core.logging import get_logger
 from app.models.schemas import IngestResponse
 from app.services.audit.security_filters import validate_filename
 
-router = APIRouter(tags=["ingestion"])
+# L'ingestion du corpus exige le rang gestionnaire (action M01). Ce qui entre
+# ici change ce dont **tous** les usagers reçoivent réponse, et ce qui en sort
+# disparaît pour tous : c'est une responsabilité éditoriale, distincte du
+# simple fait d'interroger le corpus.
+#
+# À ne pas confondre avec les pièces jointes de conversation
+# (`/sessions/{id}/documents`), qu'un usager attache à sa seule conversation et
+# qui n'atteignent aucun index partagé.
+router = APIRouter(tags=["ingestion"], dependencies=[require_gestionnaire])
 logger = get_logger(__name__)
 
 _MAX_FILE_SIZE = 50 * 1024 * 1024  # 50 MB

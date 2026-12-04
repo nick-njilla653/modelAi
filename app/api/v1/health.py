@@ -8,6 +8,7 @@ from typing import Optional
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
+from app.api.deps import require_administrateur
 from app.core.config import get_settings
 from app.core.logging import get_logger
 from app.models.schemas import GraphVolumetry, HealthResponse
@@ -16,10 +17,22 @@ router = APIRouter(tags=["health"])
 logger = get_logger(__name__)
 
 
-@router.get("/health", response_model=HealthResponse, summary="Health check global")
+@router.get(
+    "/health",
+    response_model=HealthResponse,
+    summary="État détaillé des services (administrateur)",
+    dependencies=[require_administrateur],
+)
 async def health_check() -> HealthResponse:
     """
     Vérifie la disponibilité de GOV-AI 2.0 et de ses services dépendants.
+
+    Réservée aux administrateurs (action M01) : la réponse nomme les services,
+    leur état, la volumétrie des index et la version déployée. C'est une carte
+    de l'installation, utile à qui l'exploite et à qui voudrait l'attaquer.
+
+    Les sondes `/health/live` et `/health/ready` restent ouvertes : un
+    orchestrateur les interroge sans identité, et elles ne rendent qu'un mot.
     """
     settings = get_settings()
     services: dict[str, str] = {}

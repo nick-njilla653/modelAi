@@ -1,6 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import * as api from "./api";
+import {
+  canAccess,
+  clearSession,
+  getAccount,
+  getToken,
+  setAccount,
+  subscribe,
+} from "./auth";
 import { Composer } from "./components/Composer";
 import { CorpusView } from "./components/CorpusView";
 import { EvaluationView } from "./components/EvaluationView";
@@ -10,6 +18,7 @@ import { IngestDialog } from "./components/IngestDialog";
 import { Message } from "./components/Message";
 import { Sidebar } from "./components/Sidebar";
 import { SourcePanel } from "./components/SourcePanel";
+import { LoginView } from "./components/LoginView";
 import { IconBook, IconSidebar } from "./icons";
 import type {
   AppView,
@@ -32,14 +41,36 @@ const SUGGESTIONS = [
 const newId = () =>
   globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
+/**
+ * Instantané de la session, lu depuis le module `auth`.
+ *
+ * `useSyncExternalStore` plutôt qu'un état React : le jeton est aussi écrasé
+ * par `api.ts` lorsqu'une requête reçoit un 401, en dehors de tout rendu. Un
+ * état local ne s'en apercevrait pas, et l'interface resterait affichée alors
+ * que plus aucun appel n'aboutit.
+ */
+function useSession() {
+  return useSyncExternalStore(
+    subscribe,
+    () => getToken(),
+    () => null,
+  );
+}
+
 export function App() {
+  const token = useSession();
+  const account = getAccount();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [documents, setDocuments] = useState<CorpusDocument[]>([]);
   const [sessionId, setSessionId] = useState<string>(() => newId());
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 
-  const [profile, setProfile] = useState<UserProfile>("citizen");
+  // Style de rédaction : préférence du compte si elle est connue, style neutre
+  // sinon. Ce n'est pas un droit — tout compte peut choisir n'importe lequel.
+  const [profile, setProfile] = useState<UserProfile>(
+    () => getAccount()?.redaction_style ?? "citizen",
+  );
   const [language, setLanguage] = useState<Language>("fr");
   const [webSearch, setWebSearch] = useState(false);
 
@@ -81,10 +112,35 @@ export function App() {
     }
   }, []);
 
+  // Le compte est relu au montage et à chaque reconnexion : `workspaces` et le
+  // style préféré viennent du serveur, et un jeton retrouvé dans le stockage
+  // local ne dit rien de ce que le compte peut atteindre aujourd'hui — son
+  // rôle a pu changer depuis.
   useEffect(() => {
+    if (!token) return;
+    void api
+      .whoami()
+      .then((fresh) => {
+        setAccount(fresh);
+        setProfile(fresh.redaction_style);
+      })
+      .catch(() => {
+        // Un 401 a déjà fermé la session dans `api.ts` ; tout autre échec est
+        // réseau, et il vaut mieux laisser l'usager réessayer que le déconnecter.
+      });
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) return;
     void refreshSessions();
     void api.listDocuments().then(setDocuments).catch(() => setDocuments([]));
-  }, [refreshSessions]);
+  }, [refreshSessions, token]);
+
+  // Si le rôle change et retire l'accès à la vue ouverte, on revient au chat
+  // plutôt que de laisser une page dont tous les appels échouent en 403.
+  useEffect(() => {
+    if (account && !canAccess(view)) setView("chat");
+  }, [account, view]);
 
   // Suit le bas du fil pendant la génération.
   useEffect(() => {
@@ -259,6 +315,11 @@ export function App() {
     });
   };
 
+  // Porte d'authentification (action M01). Sans jeton, l'interface ne monte
+  // même pas : tous les appels échoueraient en 401, et une coquille vide
+  // laisserait croire à une panne.
+  if (!token) return <LoginView />;
+
   const shellClass = [
     "shell",
     panelMode ? "panel-open" : "",
@@ -281,8 +342,16 @@ export function App() {
         corpusCount={documents.length}
         view={view}
         onViewChange={(next) => {
+          // Garde côté interface en plus de celle du serveur : une entrée
+          // masquée peut encore être atteinte par un état resté en mémoire.
+          if (!canAccess(next)) return;
           setView(next);
           setSidebarOpen(false);
+        }}
+        account={account}
+        onSignOut={() => {
+          abortRef.current?.abort();
+          clearSession();
         }}
       />
 
@@ -328,10 +397,10 @@ export function App() {
           </button>
         </div>
 
-        {view === "health" && <HealthView />}
-        {view === "corpus" && <CorpusView />}
-        {view === "evaluation" && <EvaluationView />}
-        {view === "finetuning" && <FineTuningView />}
+        {view === "health" && canAccess("health") && <HealthView />}
+        {view === "corpus" && canAccess("corpus") && <CorpusView />}
+        {view === "evaluation" && canAccess("evaluation") && <EvaluationView />}
+        {view === "finetuning" && canAccess("finetuning") && <FineTuningView />}
 
         {view === "chat" && sessionDocs.length > 0 && (
           <div className="attachments">
@@ -413,7 +482,17 @@ export function App() {
           onStop={stop}
           busy={busy}
           profile={profile}
-          onProfileChange={setProfile}
+          onProfileChange={(next) => {
+            // Appliqué tout de suite, enregistré ensuite : la question
+            // suivante doit employer le style choisi sans attendre un
+            // aller-retour, et l'enregistrement n'est qu'un confort pour la
+            // prochaine ouverture.
+            setProfile(next);
+            void api
+              .saveRedactionStyle(next)
+              .then(setAccount)
+              .catch(() => undefined);
+          }}
           language={language}
           onLanguageChange={setLanguage}
           webSearch={webSearch}

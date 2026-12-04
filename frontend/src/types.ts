@@ -8,7 +8,51 @@
 
 export type Language = "fr" | "en" | "unknown";
 
-export type UserProfile = "citizen" | "agent" | "enterprise" | "jurist";
+/**
+ * Style de rédaction d'une réponse. **Pas un droit d'accès.**
+ *
+ * L'usager le choisit librement dans son composeur et peut en changer d'une
+ * question à l'autre : il règle le niveau de langue et ce qui est explicité,
+ * rien d'autre. Ce qu'un compte a le droit d'atteindre est porté par `Role`.
+ *
+ * « agent » désigne ici une manière d'écrire — structurée, avec le fondement
+ * légal de chaque étape — et non la personne autorisée à administrer le
+ * système. La confusion est facile : c'est pourquoi l'interface parle de
+ * « style de rédaction » et jamais de « profil ».
+ */
+export type RedactionStyle = "citizen" | "agent" | "enterprise" | "jurist";
+
+/** Nom historique, conservé : le champ `profile` de l'API garde ce nom. */
+export type UserProfile = RedactionStyle;
+
+/** Ce qu'un compte a le droit de faire. Hiérarchique. */
+export type Role = "usager" | "gestionnaire" | "administrateur";
+
+/** Compte courant tel que `/auth/me` et `/auth/login` le rendent. */
+export interface AccountView {
+  id: string;
+  username: string;
+  display_name: string | null;
+  email: string | null;
+  role: Role;
+  redaction_style: RedactionStyle;
+  is_active: boolean;
+  /**
+   * Espaces que ce compte peut atteindre, décidés par le serveur.
+   *
+   * L'interface s'y fie plutôt que de recopier la table des rôles : deux
+   * tables divergent toujours. Masquer une page reste un confort — le serveur
+   * refuse de son côté, et c'est là qu'est la protection.
+   */
+  workspaces: AppView[];
+}
+
+export interface LoginResponse {
+  access_token: string;
+  token_type: string;
+  expires_in_minutes: number;
+  account: AccountView;
+}
 
 /** Drapeaux remontés par le pipeline de vérification (app/models/domain.py). */
 export type SafetyFlag =

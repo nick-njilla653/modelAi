@@ -10,7 +10,7 @@ import {
   IconSun,
   IconTrash,
 } from "../icons";
-import type { AppView, SessionSummary } from "../types";
+import type { AccountView, AppView, SessionSummary } from "../types";
 
 /** Regroupe les conversations comme une messagerie : aujourd'hui, hier, avant. */
 function groupSessions(sessions: SessionSummary[]) {
@@ -49,6 +49,9 @@ interface SidebarProps {
   corpusCount: number;
   view: AppView;
   onViewChange: (view: AppView) => void;
+  /** Compte courant ; `workspaces` décide des entrées affichées. */
+  account: AccountView | null;
+  onSignOut: () => void;
 }
 
 export function Sidebar({
@@ -63,8 +66,16 @@ export function Sidebar({
   corpusCount,
   view,
   onViewChange,
+  account,
+  onSignOut,
 }: SidebarProps) {
   const groups = groupSessions(sessions);
+
+  // Les entrées affichées sont celles que le serveur autorise, et non une
+  // table de rôles recopiée ici : deux tables divergent toujours. Un usager ne
+  // voit donc ni Évaluation, ni Santé, ni Fine-tuning. Le masquage est un
+  // confort — le serveur refuse de son côté, et c'est là qu'est la protection.
+  const allowed = account?.workspaces ?? [];
 
   return (
     <aside className="sidebar">
@@ -88,7 +99,9 @@ export function Sidebar({
             { id: "evaluation", label: "Évaluation", icon: <IconChart size={14} /> },
             { id: "health", label: "Santé", icon: <IconPulse size={14} /> },
             { id: "finetuning", label: "Fine-tuning", icon: <IconSliders size={14} /> },
-          ] as const).map((item) => (
+          ] as const)
+            .filter((item) => allowed.includes(item.id))
+            .map((item) => (
             <button
               key={item.id}
               type="button"
@@ -147,6 +160,19 @@ export function Sidebar({
       )}
 
       {view !== "chat" && <div className="session-list" />}
+
+      {account && (
+        <div className="sidebar-account">
+          <span className="account-name">{account.display_name || account.username}</span>
+          {/* Le rôle est affiché pour que l'usager sache pourquoi certaines
+              pages ne lui sont pas proposées, plutôt que de les croire
+              disparues. */}
+          <span className="account-role">{account.role}</span>
+          <button type="button" className="account-signout" onClick={onSignOut}>
+            Se déconnecter
+          </button>
+        </div>
+      )}
 
       <div className="sidebar-foot">
         <button type="button" className="corpus-button" onClick={onOpenCorpus}>

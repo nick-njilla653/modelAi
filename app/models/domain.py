@@ -13,11 +13,79 @@ class Language(str, Enum):
 
 
 class UserProfile(str, Enum):
+    """
+    Style de rédaction d'une réponse. **Pas un droit d'accès.**
+
+    Ces valeurs ne décident de rien d'autre que de la manière d'écrire : elles
+    alimentent `prompt_builder`, qui règle le niveau de langue, ce qui est
+    explicité et ce qui est tenu pour acquis. Un usager les choisit librement
+    sur son interface, et peut en changer d'une question à l'autre.
+
+    La confusion est facile et coûteuse, car « agent » désigne ici une manière
+    d'écrire — structurée, avec le fondement légal de chaque étape — et non la
+    personne autorisée à administrer le système. Ce qu'un compte a le droit de
+    faire est porté par `Role`, qui ne se choisit pas et que l'usager ne voit
+    pas dans son composeur. Les deux notions ne doivent jamais se contrôler
+    l'une l'autre : un juriste n'a pas plus de droits qu'un citoyen, et un
+    administrateur n'écrit pas autrement qu'un autre.
+    """
+
     CITIZEN = "citizen"      # Citoyen
     AGENT = "agent"          # Agent public
     ENTERPRISE = "enterprise"  # Entreprise
     JURIST = "jurist"        # Juriste / magistrat
     UNKNOWN = "unknown"
+
+
+#: Nom canonique de ce que l'énumération ci-dessus désigne réellement. Le nom
+#: historique `UserProfile` est conservé : ses valeurs sont enregistrées dans
+#: `sessions.profile_type` et `query_logs.profile`, et le champ `profile` de
+#: l'API est déjà employé par l'interface. Renommer l'énumération n'aurait rien
+#: changé au comportement et aurait demandé une migration de données.
+RedactionStyle = UserProfile
+
+
+class Role(str, Enum):
+    """
+    Ce qu'un compte a le droit de faire. **Pas un style de rédaction.**
+
+    Trois rôles, parce que trois responsabilités distinctes se dégagent des
+    routes existantes :
+
+      — `USAGER` interroge le corpus et ne voit que ses propres conversations ;
+      — `GESTIONNAIRE` ajoute et retire des documents du corpus. C'est une
+        responsabilité à part entière : ce qu'il ingère change ce dont tous les
+        usagers reçoivent réponse ;
+      — `ADMINISTRATEUR` touche au modèle et au système — entraînement,
+        bascule de modèle, retour arrière, évaluation, santé détaillée des
+        services. Ces pages exposent l'état interne de l'installation et
+        peuvent dégrader le service pour tout le monde.
+
+    Les rôles sont **hiérarchiques** : qui administre peut gérer le corpus, qui
+    gère le corpus peut interroger. Un rang numérique porte cet ordre, pour que
+    l'autorisation s'écrive « au moins ce rang » plutôt qu'une liste de rôles à
+    tenir à jour à chaque ajout de route — une liste oubliée ouvre une route,
+    un rang oublié la ferme. L'erreur par défaut doit refuser, non permettre.
+    """
+
+    USAGER = "usager"
+    GESTIONNAIRE = "gestionnaire"
+    ADMINISTRATEUR = "administrateur"
+
+    @property
+    def rank(self) -> int:
+        return _ROLE_RANKS[self]
+
+    def covers(self, required: "Role") -> bool:
+        """Vrai si ce rôle satisfait l'exigence `required`."""
+        return self.rank >= required.rank
+
+
+_ROLE_RANKS: dict[Role, int] = {
+    Role.USAGER: 10,
+    Role.GESTIONNAIRE: 20,
+    Role.ADMINISTRATEUR: 30,
+}
 
 
 class JuridicalSystem(str, Enum):

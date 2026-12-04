@@ -1,9 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 
 import { IconBook, IconGlobe, IconPlus, IconSend, IconStop, IconUpload } from "../icons";
-import type { Language, UserProfile } from "../types";
+import type { Language, RedactionStyle, UserProfile } from "../types";
 
-const PROFILES: { value: UserProfile; label: string; hint: string }[] = [
+/**
+ * Styles de rédaction proposés à l'usager.
+ *
+ * Ce sont des **manières d'écrire**, non des droits : n'importe quel compte
+ * peut demander une réponse « comme à un juriste » sans que cela lui ouvre
+ * quoi que ce soit. L'intitulé de la commande dit « style de rédaction » et
+ * non « profil », parce que « profil » se confondait avec le rôle — et que
+ * « Agent public » désigne ici un registre de langue, pas la personne
+ * autorisée à administrer le système.
+ *
+ * `hint` est affiché sous la commande et non seulement en infobulle : un
+ * réglage qui change la forme de toutes les réponses mérite d'être compris
+ * sans avoir à survoler quatre options pour les découvrir.
+ */
+const STYLES: { value: RedactionStyle; label: string; hint: string }[] = [
   { value: "citizen", label: "Citoyen", hint: "Langage simple, orienté démarches" },
   { value: "agent", label: "Agent public", hint: "Structuré, fondement légal de chaque étape" },
   { value: "enterprise", label: "Entreprise", hint: "Obligations, seuils, délais, sanctions" },
@@ -81,7 +95,7 @@ export function Composer({
     }
   };
 
-  const activeProfile = PROFILES.find((p) => p.value === profile);
+  const activeStyle = STYLES.find((item) => item.value === profile);
 
   return (
     <div className="composer-wrap">
@@ -170,15 +184,24 @@ export function Composer({
             className="select-pill"
             value={profile}
             onChange={(event) => onProfileChange(event.target.value as UserProfile)}
-            title={activeProfile?.hint}
-            aria-label="Profil de réponse"
+            title={activeStyle?.hint}
+            aria-label="Style de rédaction de la réponse"
           >
-            {PROFILES.map((item) => (
+            {STYLES.map((item) => (
               <option key={item.value} value={item.value}>
-                {item.label}
+                Rédiger comme pour : {item.label}
               </option>
             ))}
           </select>
+
+          {/* Ce que le style choisi change, en clair. Sans cette ligne, quatre
+              options se distinguaient par leur seul intitulé, et il fallait
+              les essayer une à une pour comprendre ce qu'elles font. */}
+          {activeStyle && (
+            <span className="style-hint" aria-live="polite">
+              {activeStyle.hint}
+            </span>
+          )}
 
           <select
             className="select-pill"

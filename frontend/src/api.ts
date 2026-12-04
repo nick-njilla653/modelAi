@@ -4,7 +4,9 @@
  * Le chemin est relatif : en développement Vite relaie /api vers :8000, en
  * production FastAPI sert l'interface et l'API sur la même origine.
  */
+import { authHeaders, getToken, handleUnauthorized } from "./auth";
 import type {
+  AccountView,
   ActiveModels,
   Citation,
   CorpusDocument,
@@ -15,8 +17,10 @@ import type {
   HealthResponse,
   IngestJob,
   ModelComparison,
+  LoginResponse,
   QueryRequest,
   QueryResponse,
+  RedactionStyle,
   SafetyFlag,
   SessionDetail,
   SessionDocument,
@@ -33,21 +37,39 @@ class ApiError extends Error {
   }
 }
 
+/**
+ * Lit le détail d'une réponse en échec et le transforme en `ApiError`.
+ *
+ * Factorisé : le même bloc était recopié à chaque appel direct à `fetch`, et
+ * ces copies ne posaient pas l'en-tête d'autorisation ni ne traitaient le 401.
+ */
+async function toApiError(response: Response): Promise<ApiError> {
+  let detail = `${response.status} ${response.statusText}`;
+  try {
+    const body = (await response.json()) as { detail?: string };
+    if (body.detail) detail = body.detail;
+  } catch {
+    /* corps non JSON : on garde le statut HTTP */
+  }
+  // Un 401 ferme la session : le jeton est absent, invalide ou expiré. Un 403
+  // ne la ferme pas — le compte est authentifié et n'a pas le rang, le
+  // déconnecter l'enverrait s'identifier à nouveau pour rien.
+  if (response.status === 401) handleUnauthorized();
+  return new ApiError(detail, response.status);
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API}${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    headers: {
+      "Content-Type": "application/json",
+      ...authHeaders(),
+      ...(init?.headers ?? {}),
+    },
   });
 
   if (!response.ok) {
-    let detail = `${response.status} ${response.statusText}`;
-    try {
-      const body = (await response.json()) as { detail?: string };
-      if (body.detail) detail = body.detail;
-    } catch {
-      /* corps non JSON : on garde le statut HTTP */
-    }
-    throw new ApiError(detail, response.status);
+    throw await toApiError(response);
   }
 
   if (response.status === 204) return undefined as T;
@@ -84,16 +106,13 @@ export async function ingestDocument(input: {
   form.append("doc_type", input.docType);
   form.append("force_ocr", String(input.forceOcr));
 
-  const response = await fetch(`${API}/ingest/async`, { method: "POST", body: form });
+  const response = await fetch(`${API}/ingest/async`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: form,
+  });
   if (!response.ok) {
-    let detail = `${response.status} ${response.statusText}`;
-    try {
-      const body = (await response.json()) as { detail?: string };
-      if (body.detail) detail = body.detail;
-    } catch {
-      /* corps non JSON */
-    }
-    throw new ApiError(detail, response.status);
+    throw await toApiError(response);
   }
   return (await response.json()) as IngestJob;
 }
@@ -117,17 +136,11 @@ export async function attachSessionDocument(
 
   const response = await fetch(`${API}/sessions/${sessionId}/documents`, {
     method: "POST",
+    headers: authHeaders(),
     body: form,
   });
   if (!response.ok) {
-    let detail = `${response.status} ${response.statusText}`;
-    try {
-      const body = (await response.json()) as { detail?: string };
-      if (body.detail) detail = body.detail;
-    } catch {
-      /* corps non JSON */
-    }
-    throw new ApiError(detail, response.status);
+    throw await toApiError(response);
   }
   return (await response.json()) as SessionDocument;
 }
@@ -209,7 +222,7 @@ export async function askStream(
 ): Promise<void> {
   const response = await fetch(`${API}/query/stream`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ ...payload, stream: true }),
     signal,
   });
@@ -263,16 +276,13 @@ const FT = `${API}/finetune`;
 export async function uploadDataset(file: File): Promise<DatasetUploadResult> {
   const form = new FormData();
   form.append("file", file);
-  const response = await fetch(`${FT}/upload`, { method: "POST", body: form });
+  const response = await fetch(`${FT}/upload`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: form,
+  });
   if (!response.ok) {
-    let detail = `${response.status} ${response.statusText}`;
-    try {
-      const body = (await response.json()) as { detail?: string };
-      if (body.detail) detail = body.detail;
-    } catch {
-      /* corps non JSON */
-    }
-    throw new ApiError(detail, response.status);
+    throw await toApiError(response);
   }
   return (await response.json()) as DatasetUploadResult;
 }
@@ -344,9 +354,31 @@ export function openFinetuneProgress(
 ): WebSocket {
   const scheme = location.protocol === "https:" ? "wss" : "ws";
   const socket = new WebSocket(`${scheme}://${location.host}${API}/finetune/progress/${jobId}`);
+
+  // Le jeton part en premier message, et non dans l'URL : une URL se retrouve
+  // dans les journaux d'accès, les relais et l'historique du navigateur, où un
+  // jeton traîne longtemps. Un navigateur ne peut pas poser d'en-tête
+  // `Authorization` sur une WebSocket — d'où ce premier message, que le
+  // serveur attend avant de diffuser quoi que ce soit.
+  socket.onopen = () => {
+    const token = getToken();
+    if (!token) {
+      socket.close();
+      return;
+    }
+    socket.send(JSON.stringify({ token }));
+  };
+
   socket.onmessage = (event) => {
     try {
-      onUpdate(JSON.parse(event.data) as FinetuneJob);
+      const payload = JSON.parse(event.data) as FinetuneJob & {
+        authenticated?: boolean;
+        ping?: boolean;
+      };
+      // Accusé d'authentification et battements de cœur ne sont pas des états
+      // de job : les passer à `onUpdate` effacerait l'avancement affiché.
+      if (payload.authenticated || payload.ping) return;
+      onUpdate(payload as FinetuneJob);
     } catch {
       /* trame illisible : on attend la suivante */
     }
@@ -354,3 +386,51 @@ export function openFinetuneProgress(
   socket.onclose = () => onClose?.();
   return socket;
 }
+
+
+// ── Authentification (action M01) ────────────────────────────────────────────
+
+/**
+ * Échange un nom et un mot de passe contre un jeton.
+ *
+ * N'emploie pas `request` : avant la connexion il n'y a pas de jeton à poser,
+ * et un 401 ici est un refus de connexion — non une session expirée à fermer.
+ */
+export async function login(username: string, password: string): Promise<LoginResponse> {
+  const response = await fetch(`${API}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  if (!response.ok) {
+    let detail = "Nom d'utilisateur ou mot de passe incorrect.";
+    try {
+      const body = (await response.json()) as { detail?: string };
+      if (body.detail) detail = body.detail;
+    } catch {
+      /* corps non JSON */
+    }
+    throw new ApiError(detail, response.status);
+  }
+  return (await response.json()) as LoginResponse;
+}
+
+/** Compte courant et espaces qu'il peut atteindre. */
+export const whoami = () => request<AccountView>("/auth/me");
+
+/** Enregistre le style de rédaction préféré du compte. */
+export const saveRedactionStyle = (style: RedactionStyle) =>
+  request<AccountView>("/auth/me/style", {
+    method: "PUT",
+    body: JSON.stringify({ redaction_style: style }),
+  });
+
+/** Change son propre mot de passe. L'actuel est exigé, même authentifié. */
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  request<{ status: string }>("/auth/me/password", {
+    method: "PUT",
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+  });
+
+/** Liste des comptes (administrateur). */
+export const listAccounts = () => request<AccountView[]>("/auth/users");

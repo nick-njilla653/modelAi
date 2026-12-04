@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
+
+from app.api.deps import require_administrateur
 from pydantic import BaseModel
 
 from app.core.config import get_settings
@@ -26,7 +28,19 @@ from app.models.db_models import EvaluationComparison, FinetuneJob
 logger = get_logger(__name__)
 settings = get_settings()
 
-router = APIRouter(prefix="/finetune", tags=["fine-tuning"])
+# Tout le fine-tuning exige le rang administrateur (action M01) : ces routes
+# entraînent un modèle, le mettent en service, reviennent en arrière et
+# réindexent le corpus. Chacune peut dégrader le service pour tous les usagers.
+# La dépendance est posée sur le routeur : les quatorze routes sont couvertes,
+# et la quinzième le sera aussi.
+#
+# `@router.websocket` n'est **pas** couvert par cette dépendance de la même
+# façon : un navigateur ne peut pas poser d'en-tête `Authorization` sur une
+# connexion WebSocket. Le contrôle y est fait à la main, premier message à
+# l'appui — voir `progress_websocket`.
+router = APIRouter(
+    prefix="/finetune", tags=["fine-tuning"], dependencies=[require_administrateur]
+)
 
 # ── In-process job registry (progress + WebSocket broadcast) ─────────────────
 _JOBS: dict[str, dict[str, Any]] = {}        # job_id → {status, progress, logs, result}
@@ -343,10 +357,74 @@ async def delete_job(job_id: str) -> dict:
 
 # ── WebSocket progress ────────────────────────────────────────────────────────
 
+#: Délai laissé au client pour présenter son jeton après l'ouverture de la
+#: connexion. Court : il s'agit d'un message que le client envoie aussitôt.
+_WS_AUTH_TIMEOUT_SECONDS = 10.0
+
+
+async def _authenticate_websocket(ws: WebSocket) -> bool:
+    """
+    Exige un jeton d'administrateur, transmis comme premier message.
+
+    Un navigateur ne peut pas poser d'en-tête `Authorization` sur une connexion
+    WebSocket : la dépendance posée sur le routeur ne protège donc pas cette
+    route. Le jeton n'est pas non plus passé dans l'URL — une URL se retrouve
+    dans les journaux d'accès, les relais et l'historique, et un jeton y
+    traîne longtemps. Il est donc attendu dans le premier message :
+
+        { "token": "<jeton d'accès>" }
+
+    Refus → fermeture avec le code 1008 (violation de politique), afin que le
+    client sache qu'il s'agit d'un refus d'accès et non d'une coupure réseau.
+    """
+    from app.core.security import ExpiredTokenError, InvalidTokenError, decode_access_token
+    from app.models.domain import Role
+    from app.services.auth.user_service import get_by_id
+
+    try:
+        raw = await asyncio.wait_for(ws.receive_json(), timeout=_WS_AUTH_TIMEOUT_SECONDS)
+    except (asyncio.TimeoutError, WebSocketDisconnect, ValueError, TypeError):
+        await ws.close(code=1008, reason="Jeton d'accès attendu.")
+        return False
+
+    token = (raw or {}).get("token") if isinstance(raw, dict) else None
+    if not token:
+        await ws.close(code=1008, reason="Jeton d'accès attendu.")
+        return False
+
+    try:
+        claims = decode_access_token(str(token))
+    except (ExpiredTokenError, InvalidTokenError):
+        await ws.close(code=1008, reason="Jeton d'accès invalide ou expiré.")
+        return False
+
+    # Le rôle est relu en base, comme pour les routes HTTP : un rôle retiré
+    # doit fermer la connexion sans attendre l'expiration du jeton.
+    account = await get_by_id(claims.subject)
+    if account is None or not account.is_active:
+        await ws.close(code=1008, reason="Compte introuvable ou désactivé.")
+        return False
+    if not account.role.covers(Role.ADMINISTRATEUR):
+        await ws.close(code=1008, reason="Accès réservé aux administrateurs.")
+        return False
+
+    await ws.send_json({"authenticated": True})
+    return True
+
+
 @router.websocket("/progress/{job_id}")
 async def progress_websocket(ws: WebSocket, job_id: str):
-    """Stream WebSocket de progression du job (progress 0→100, logs, statut)."""
+    """
+    Stream WebSocket de progression du job (progress 0→100, logs, statut).
+
+    La connexion était acceptée sans aucune vérification : l'avancement d'un
+    entraînement, ses journaux et son statut étaient lisibles par quiconque
+    connaissait un identifiant de job. Le contrôle se fait maintenant sur le
+    premier message — voir `_authenticate_websocket`.
+    """
     await ws.accept()
+    if not await _authenticate_websocket(ws):
+        return
     _WS_CLIENTS.setdefault(job_id, []).append(ws)
     try:
         # Envoie l'état courant immédiatement

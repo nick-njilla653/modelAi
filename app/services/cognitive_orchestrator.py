@@ -1346,8 +1346,17 @@ class CognitiveOrchestrator:
                 select(DBSession).where(DBSession.id == session_id_str)
             )
             if existing.scalar_one_or_none() is None:
+                # Le propriétaire est inscrit à la création (action M01). Il ne
+                # l'était pas : `sessions.user_id` restait NULL pour toutes les
+                # conversations, si bien que le filtre `user_id` de
+                # `GET /sessions` ne filtrait rien et qu'aucune conversation
+                # n'avait de propriétaire à vérifier.
+                #
+                # `state.request.user_id` est désormais posé par la route
+                # depuis le jeton, jamais par le client.
                 db.add(DBSession(
                     id=session_id_str,
+                    user_id=state.request.user_id,
                     language=state.language.value,
                     profile_type=state.profile.value,
                 ))
@@ -1355,6 +1364,7 @@ class CognitiveOrchestrator:
             # Créer le QueryLog
             db.add(QueryLog(
                 session_id=session_id_str,
+                user_id=state.request.user_id,
                 query=state.request.query,
                 language=state.language.value,
                 profile=state.profile.value,

@@ -196,7 +196,20 @@ class StoreOutcome:
             # stockage à l'autre (PostgreSQL 0, Elasticsearch 2), et prendre le
             # premier annonçait « 0 entrées » pour une purge de deux entrées.
             total = max((w.expected for w in self.required_writes), default=0)
-            return f"{self.operation} : {total} entrées dans tous les stockages requis."
+            phrase = f"{self.operation} : {total} entrées dans tous les stockages requis."
+            # Un stockage facultatif en échec n'invalide pas l'opération, mais
+            # le taire reviendrait à ce que ce module interdit : une issue
+            # complète annoncée alors qu'une partie n'a pas abouti. Le graphe
+            # absent dégrade les réponses, et l'exploitant doit le savoir.
+            optional_failures = [w for w in self.failures() if not w.required]
+            if optional_failures:
+                detail = " ; ".join(
+                    f"{w.store.value} {w.status.value}"
+                    + (f" ({w.error})" if w.error else "")
+                    for w in optional_failures
+                )
+                phrase += f" Stockage facultatif non abouti : {detail}."
+            return phrase
 
         parts: list[str] = []
         for write in self.failures():
@@ -214,8 +227,17 @@ class StoreOutcome:
         return f"{self.operation} {self.status.value} : " + " ; ".join(parts)
 
     def warnings(self) -> list[str]:
-        """Avertissements à joindre à la réponse de l'API, un par stockage fautif."""
-        return [] if self.complete else [self.message()]
+        """
+        Avertissements à joindre à la réponse de l'API.
+
+        Un stockage facultatif en échec en produit un, lui aussi : l'opération
+        reste complète, mais l'exploitant doit l'apprendre autrement qu'en
+        lisant les journaux. C'est le sens de la validation demandée par
+        l'action I01 — un message exploitable dans l'interface.
+        """
+        if not self.complete:
+            return [self.message()]
+        return [self.message()] if any(not w.required for w in self.failures()) else []
 
     def as_dict(self) -> dict[str, Any]:
         return {

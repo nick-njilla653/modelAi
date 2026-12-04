@@ -50,7 +50,10 @@ from app.services.auth.user_service import (  # noqa: E402
     parse_style,
 )
 
-BON_MOT_DE_PASSE = "MotDePasseEpreuve-1!"
+#: Mot de passe d'essai, sans rapport avec aucun compte réel. Délibérément
+#: éloigné de la forme employée par les comptes de développement : un dépôt
+#: public n'a pas à renseigner sur le schéma des mots de passe en service.
+BON_MOT_DE_PASSE = "chaine-de-controle-sans-usage"
 
 
 # ── Rôles : un droit, hiérarchique ────────────────────────────────────────────

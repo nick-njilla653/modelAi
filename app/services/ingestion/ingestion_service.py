@@ -11,7 +11,10 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Awaitable, Callable, Optional
+from typing import TYPE_CHECKING, Any, Awaitable, Callable, Optional
+
+if TYPE_CHECKING:  # pragma: no cover — annotation seule, import différé au runtime
+    from app.services.ingestion.store_outcome import StoreOutcome
 
 from app.core.config import get_settings
 from app.core.exceptions import IngestionError
@@ -42,6 +45,9 @@ class IngestionResult:
     latency_ms: float = 0.0
     warnings: list[str] = field(default_factory=list)
     error: Optional[str] = None
+    #: Issue par stockage (action I01). Un dictionnaire et non l'objet, pour
+    #: que le résultat reste sérialisable sans dépendre du module d'issue.
+    store_outcome: Optional[dict[str, Any]] = None
 
 
 class IngestionService:
@@ -173,7 +179,7 @@ class IngestionService:
                 "indexation", 70,
                 f"Calcul des vecteurs et indexation de {len(all_chunks)} passages",
             )
-            await self._index_chunks(doc_id, all_chunks, metadata, request)
+            index_outcome = await self._index_chunks(doc_id, all_chunks, metadata, request)
 
             # ── Étape 5 : Persistance PostgreSQL ─────────────────────────────
             await report("persistance", 90, "Enregistrement des métadonnées")
@@ -197,15 +203,27 @@ class IngestionService:
                 ocr_used=ocr_used,
             )
 
+            # Le statut suit l'issue réelle des index (action I01). Un document
+            # dont les vecteurs ou l'index lexical manquent n'est pas ingéré :
+            # il est enregistré et introuvable, ce qui est le pire des deux
+            # états, car rien ne le signale à qui le cherche.
+            indexed_completely = index_outcome.complete
+            warnings = list(warnings) + index_outcome.warnings()
+
             return IngestionResult(
                 document_id=doc_id,
                 filename=path.name,
-                status=IngestionStatus.COMPLETED,
+                status=(
+                    IngestionStatus.COMPLETED
+                    if indexed_completely
+                    else IngestionStatus.PARTIAL
+                ),
                 chunks=all_chunks,
                 metadata=metadata,
                 ocr_used=ocr_used,
                 latency_ms=latency_ms,
                 warnings=warnings,
+                store_outcome=index_outcome.as_dict(),
             )
 
         except IngestionError:
@@ -390,11 +408,47 @@ class IngestionService:
         chunks: list[ChunkResult],
         metadata: DocumentMetadata,
         request: IngestRequest,
-    ) -> None:
-        """Calcule les embeddings et indexe dans Milvus + Elasticsearch."""
+    ) -> "StoreOutcome":
+        """
+        Calcule les embeddings et indexe dans Milvus + Elasticsearch.
+
+        Rend l'issue par stockage (action I01). Rendait `None` auparavant, et
+        c'est ce qui rendait les défauts invisibles :
+
+          — sans service d'embedding, la méthode sortait sur un avertissement
+            de journal. Le document finissait enregistré dans PostgreSQL,
+            absent des deux index, et l'ingestion répondait « completed ». Le
+            document n'était retrouvable par aucune recherche ;
+          — `insert_chunks` rend les identifiants insérés et
+            `bulk_index_chunks` le nombre d'entrées acceptées. Ni l'un ni
+            l'autre n'était comparé au nombre de chunks attendu, si bien
+            qu'une indexation partielle se lisait comme complète.
+
+        Aucune exception n'est propagée : une panne d'un seul index ne doit pas
+        faire perdre le texte déjà extrait. Elle est rapportée, et c'est
+        l'appelant qui décide — ce que `IngestionStatus.PARTIAL` permet de
+        dire, valeur qui existait déjà sans qu'aucun chemin ne l'emploie.
+        """
+        from app.services.ingestion.store_outcome import (
+            StoreName,
+            StoreOutcome,
+            StoreWrite,
+        )
+
+        expected = len(chunks)
+        outcome = StoreOutcome(operation=f"indexation du document {doc_id}")
+
         if self._embedding_service is None:
             logger.warning("no_embedding_service_configured", doc_id=doc_id)
-            return
+            for store in (StoreName.MILVUS, StoreName.ELASTICSEARCH):
+                outcome.add(
+                    StoreWrite(
+                        store=store,
+                        expected=expected,
+                        skipped_reason="aucun service d'embedding configuré",
+                    )
+                )
+            return outcome
 
         from app.storage.elasticsearch_client import bulk_index_chunks
         from app.storage.milvus_client import insert_chunks
@@ -402,7 +456,21 @@ class IngestionService:
         contents = [c.content for c in chunks]
 
         # Embedding par batch
-        embeddings = await self._embedding_service.embed_texts(contents)
+        # L'embedding conditionne les deux index : son échec les met tous deux
+        # hors d'état, et c'est ainsi qu'il est rapporté. Le laisser remonter
+        # ferait perdre le texte déjà extrait et nettoyé — plusieurs minutes
+        # d'OCR pour un scan — alors que ce texte, lui, est bon et mérite
+        # d'être enregistré, quitte à réindexer ensuite depuis PostgreSQL
+        # (`scripts/ingest/repair_stores.py --reindex-missing`).
+        try:
+            embeddings = await self._embedding_service.embed_texts(contents)
+        except Exception as exc:  # noqa: BLE001
+            logger.error("embedding_failed", doc_id=doc_id, error=str(exc))
+            for store in (StoreName.MILVUS, StoreName.ELASTICSEARCH):
+                outcome.add(
+                    StoreWrite(store=store, expected=expected, error=f"embedding : {exc}")
+                )
+            return outcome
 
         # Préparer les données Milvus
         chunk_ids = [c.chunk_id for c in chunks]
@@ -416,24 +484,33 @@ class IngestionService:
         jurisdictions = [metadata.jurisdiction or ""] * len(chunks)
         article_refs = [(c.article_ref or "")[:64] for c in chunks]
 
-        milvus_ids = insert_chunks(
-            chunk_ids=chunk_ids,
-            doc_ids=doc_ids,
-            contents=contents,
-            sources=sources,
-            languages=languages,
-            pages=pages,
-            chunk_indexes=indexes,
-            doc_types=doc_types,
-            institutions=institutions,
-            jurisdictions=jurisdictions,
-            article_refs=article_refs,
-            embeddings=embeddings,
-        )
-
-        # Mettre à jour les milvus_id dans les chunks
-        for chunk, mid in zip(chunks, milvus_ids):
-            chunk.chunk_id = chunk.chunk_id  # Garde l'UUID PostgreSQL
+        try:
+            milvus_ids = insert_chunks(
+                chunk_ids=chunk_ids,
+                doc_ids=doc_ids,
+                contents=contents,
+                sources=sources,
+                languages=languages,
+                pages=pages,
+                chunk_indexes=indexes,
+                doc_types=doc_types,
+                institutions=institutions,
+                jurisdictions=jurisdictions,
+                article_refs=article_refs,
+                embeddings=embeddings,
+            )
+            outcome.add(
+                StoreWrite(
+                    store=StoreName.MILVUS,
+                    expected=expected,
+                    written=len(milvus_ids) if milvus_ids is not None else None,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.error("milvus_index_failed", doc_id=doc_id, error=str(exc))
+            outcome.add(
+                StoreWrite(store=StoreName.MILVUS, expected=expected, error=str(exc))
+            )
 
         # Indexation Elasticsearch (BM25)
         es_docs = [
@@ -452,7 +529,24 @@ class IngestionService:
             }
             for i in range(len(chunks))
         ]
-        await bulk_index_chunks(es_docs)
+        try:
+            indexed = await bulk_index_chunks(es_docs)
+            outcome.add(
+                StoreWrite(
+                    store=StoreName.ELASTICSEARCH,
+                    expected=expected,
+                    written=int(indexed) if indexed is not None else None,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.error("elasticsearch_index_failed", doc_id=doc_id, error=str(exc))
+            outcome.add(
+                StoreWrite(
+                    store=StoreName.ELASTICSEARCH, expected=expected, error=str(exc)
+                )
+            )
+
+        return outcome
 
     async def _persist_to_db(
         self,
@@ -512,4 +606,5 @@ class IngestionService:
             ingestion_latency_ms=result.latency_ms,
             status=result.status.value,
             warnings=result.warnings,
+            store_outcome=result.store_outcome,
         )

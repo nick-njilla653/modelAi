@@ -271,13 +271,72 @@ async def search_bm25(
     return hits
 
 
+async def delete_by_chunk_ids(chunk_ids: list[str]) -> int:
+    """
+    Supprime des entrées nommément, et rend le nombre supprimé.
+
+    Sert à purger les orphelins relevés par la réconciliation : leur document
+    n'existe plus, donc une suppression par document ne les atteint pas — c'est
+    ce qui les a laissés interrogeables. La requête `terms` reçoit les valeurs
+    en paramètre, sans concaténation de chaîne.
+    """
+    if not chunk_ids:
+        return 0
+    client = get_es_client()
+    settings = get_settings()
+    response = await client.delete_by_query(
+        index=settings.elasticsearch_index_chunks,
+        body={"query": {"terms": {"chunk_id": list(chunk_ids)}}},
+        refresh=True,
+    )
+    deleted: int = response.get("deleted", 0)
+    logger.info(
+        "elasticsearch_chunks_deleted_by_id",
+        requested=len(chunk_ids),
+        count=deleted,
+    )
+    return deleted
+
+
+async def count_by_doc_id(doc_id: str) -> int:
+    """
+    Nombre d'entrées que l'index détient pour un document.
+
+    Relevé avant une suppression, il donne le point de comparaison sans lequel
+    « 0 supprimé » ne se distingue pas d'un succès — le défaut qui a laissé
+    quatre chunks de documents supprimés interrogeables pendant trois mois.
+
+    Le champ interrogé est `doc_id`, tel que le mapping le déclare, et non
+    `doc_id.keyword` : ce sous-champ n'existe pas, et une requête qui le
+    nomme ne correspond à rien sans lever d'erreur.
+    """
+    client = get_es_client()
+    settings = get_settings()
+    response = await client.count(
+        index=settings.elasticsearch_index_chunks,
+        body={"query": {"term": {"doc_id": doc_id}}},
+    )
+    return int(response.get("count", 0))
+
+
 async def delete_by_doc_id(doc_id: str) -> int:
-    """Supprime tous les chunks d'un document."""
+    """
+    Supprime tous les chunks d'un document, et rend le nombre supprimé.
+
+    `refresh=True` n'est pas une précaution de confort. Sans lui, une seconde
+    suppression du même document relève encore les entrées d'avant — l'index
+    n'étant rafraîchi qu'au bout d'une seconde — tandis que la suppression,
+    elle, n'en trouve plus : l'issue se rapporte « 0 sur 2 », donc partielle,
+    alors que le document est bel et bien parti. Un client qui réessaie une
+    suppression lirait un échec là où tout est en ordre. Mesuré sur la pile le
+    4 décembre 2026, puis corrigé ici.
+    """
     client = get_es_client()
     settings = get_settings()
     response = await client.delete_by_query(
         index=settings.elasticsearch_index_chunks,
         body={"query": {"term": {"doc_id": doc_id}}},
+        refresh=True,
     )
     deleted: int = response.get("deleted", 0)
     logger.info("elasticsearch_chunks_deleted", doc_id=doc_id, count=deleted)

@@ -136,41 +136,175 @@ async def ingest_document(
     summary="Suppression d'un document du corpus",
 )
 async def delete_document(doc_id: str, audit=Depends(get_audit_dep)) -> dict:
-    """Supprime un document de Milvus, Elasticsearch et PostgreSQL."""
+    """
+    Supprime un document de PostgreSQL, Milvus, Elasticsearch et du graphe.
+
+    L'issue est rapportée stockage par stockage, et le document n'est déclaré
+    supprimé que si chaque stockage requis l'a confirmé (action I01).
+
+    Deux défauts corrigés ici, tous deux silencieux :
+
+    1. La requête Elasticsearch portait sur `doc_id.keyword`, un champ que le
+       mapping ne déclare pas — il y définit `doc_id` en `keyword` sans
+       sous-champ. `delete_by_query` ne supprimait donc rien, rendait 200, et
+       la route répondait `{"status": "deleted"}`. Mesuré sur la pile :
+       `term doc_id.keyword` → 0 correspondance, `term doc_id` → 2. Quatre
+       chunks de documents supprimés le 31 août 2026 restaient interrogeables
+       par BM25 le 4 décembre. Un document supprimé à la demande d'un
+       utilisateur restait donc lisible dans les réponses.
+
+    2. `elasticsearch_client.delete_by_doc_id` contenait déjà la requête
+       juste et rendait le nombre de suppressions — et personne ne l'appelait.
+       La route en avait recopié une version fautive. On appelle désormais la
+       fonction du client : une seule implémentation, celle qui est testée.
+
+    Chaque stockage est comparé à **ce qu'il détenait lui-même** avant la
+    suppression, relevé juste avant. Sans ce point de comparaison, « 0
+    supprimé » ne se distingue pas d'un succès — c'est précisément ce qui s'est
+    produit. Et le prendre dans PostgreSQL pour tous les stockages serait tout
+    aussi faux dans l'autre sens : purger un orphelin que PostgreSQL ne connaît
+    plus se rapporterait alors « partiel » alors que la purge est exactement ce
+    que l'on voulait.
+    """
+    # L'identifiant est validé avant de toucher au moindre stockage. Il arrive
+    # du chemin de l'URL, et il entre dans une expression de filtrage Milvus :
+    # une valeur mal formée doit être refusée, et non engager une suppression
+    # partielle dont le premier stockage échoue après que les autres ont agi.
     try:
-        from app.storage.milvus_client import delete_by_doc_id
-        from app.storage.elasticsearch_client import get_es_client
-        from app.storage.postgres_client import get_db_session
-        from app.models.db_models import Chunk, Document
-        from app.core.config import get_settings
+        uuid.UUID(doc_id)
+    except (ValueError, AttributeError, TypeError):
+        raise HTTPException(
+            status_code=400,
+            detail="Identifiant de document invalide : un UUID est attendu.",
+        ) from None
+
+    try:
         import sqlalchemy as sa
 
-        # Milvus — appel synchrone
-        delete_by_doc_id(doc_id)
-
-        # Elasticsearch — appel asynchrone
-        settings = get_settings()
-        es = get_es_client()
-        await es.delete_by_query(
-            index=settings.elasticsearch_index_chunks,
-            body={"query": {"term": {"doc_id.keyword": doc_id}}},
+        from app.models.db_models import Chunk, Document
+        from app.services.ingestion.store_outcome import (
+            StoreName,
+            StoreOutcome,
+            StoreWrite,
         )
+        from app.storage.postgres_client import get_db_session
 
-        # PostgreSQL — suppression en cascade (chunks + document)
+        outcome = StoreOutcome(operation=f"suppression du document {doc_id}")
+
+        # Nombre de chunks connus de la source de vérité, relevé d'abord.
         async with get_db_session() as db_session:
-            await db_session.execute(sa.delete(Chunk).where(Chunk.doc_id == doc_id))
-            await db_session.execute(sa.delete(Document).where(Document.id == doc_id))
+            expected = int(
+                (
+                    await db_session.execute(
+                        sa.select(sa.func.count()).select_from(Chunk).where(Chunk.doc_id == doc_id)
+                    )
+                ).scalar()
+                or 0
+            )
+            document_exists = bool(
+                (
+                    await db_session.execute(
+                        sa.select(sa.func.count()).select_from(Document).where(Document.id == doc_id)
+                    )
+                ).scalar()
+            )
+
+        # Milvus — relevé avant suppression, puis nombre effectivement
+        # supprimé. Le relevé « après » ne conviendrait pas : une suppression
+        # Milvus n'est visible qu'après compaction, et compter trop tôt
+        # rapporterait un échec là où l'opération a réussi.
+        try:
+            from app.storage.milvus_client import count_by_doc_id
+            from app.storage.milvus_client import delete_by_doc_id as milvus_delete
+
+            before = count_by_doc_id(doc_id)
+            removed_vectors = milvus_delete(doc_id)
+            outcome.add(
+                StoreWrite(
+                    store=StoreName.MILVUS,
+                    expected=before,
+                    written=removed_vectors,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            outcome.add(
+                StoreWrite(store=StoreName.MILVUS, expected=expected, error=str(exc))
+            )
+
+        # Elasticsearch — la fonction du client, qui rend le nombre supprimé.
+        try:
+            from app.storage.elasticsearch_client import count_by_doc_id as es_count
+            from app.storage.elasticsearch_client import delete_by_doc_id as es_delete
+
+            held = await es_count(doc_id)
+            removed = await es_delete(doc_id)
+            outcome.add(
+                StoreWrite(
+                    store=StoreName.ELASTICSEARCH, expected=held, written=removed
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            outcome.add(
+                StoreWrite(store=StoreName.ELASTICSEARCH, expected=expected, error=str(exc))
+            )
+
+        # PostgreSQL — suppression en cascade (chunks + document).
+        try:
+            async with get_db_session() as db_session:
+                deleted = await db_session.execute(
+                    sa.delete(Chunk).where(Chunk.doc_id == doc_id)
+                )
+                await db_session.execute(sa.delete(Document).where(Document.id == doc_id))
+            outcome.add(
+                StoreWrite(
+                    store=StoreName.POSTGRES,
+                    expected=expected,
+                    written=deleted.rowcount if deleted.rowcount is not None else None,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            outcome.add(
+                StoreWrite(store=StoreName.POSTGRES, expected=expected, error=str(exc))
+            )
 
         # Le graphe doit suivre : un document supprimé du corpus mais laissé
-        # dans le graphe continuerait d'alimenter les réponses.
+        # dans le graphe continuerait d'alimenter les réponses. Facultatif au
+        # sens de l'issue : son absence dégrade les réponses sans les fausser.
         try:
             from app.services.knowledge_graph.graph_builder import delete_document_graph
 
             await delete_document_graph(doc_id)
+            outcome.add(
+                StoreWrite(
+                    store=StoreName.GRAPH, expected=0, written=0, required=False
+                )
+            )
         except Exception as exc:
             logger.warning("graph_delete_failed", doc_id=doc_id, error=str(exc))
+            outcome.add(
+                StoreWrite(
+                    store=StoreName.GRAPH, expected=0, error=str(exc), required=False
+                )
+            )
 
-        return {"status": "deleted", "doc_id": doc_id}
+        logger.info(
+            "delete_document_outcome",
+            doc_id=doc_id,
+            statut=outcome.status.value,
+            attendu=expected,
+            message=outcome.message(),
+        )
+
+        return {
+            # « deleted » est réservé au cas où chaque stockage requis l'a
+            # confirmé. Autrement le statut porte le mot exact de l'issue, et
+            # l'appelant sait qu'il reste quelque chose à faire.
+            "status": "deleted" if outcome.complete else outcome.status.value,
+            "doc_id": doc_id,
+            "document_connu": document_exists,
+            "chunks_attendus": expected,
+            "issue": outcome.as_dict(),
+        }
 
     except Exception as exc:
         logger.error("delete_document_error", doc_id=doc_id, error=str(exc))

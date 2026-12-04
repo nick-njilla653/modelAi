@@ -245,6 +245,10 @@ class IngestResponse(BaseModel):
     ingestion_latency_ms: float
     status: str = "completed"
     warnings: list[str] = Field(default_factory=list)
+    #: Issue par stockage (action I01) : « complet », « partiel », « echec »
+    #: ou « inconnu », avec le détail de ce que chaque stockage a accepté.
+    #: L'interface doit s'y fier plutôt qu'au seul `status`, qui résume.
+    store_outcome: Optional[dict] = None
 
 
 class DocumentInfo(BaseModel):

@@ -32,6 +32,7 @@ from urllib.parse import urljoin, urlparse
 
 from app.core.logging import get_logger
 from app.services.websearch.official_sources import OfficialSource, _normalize
+from app.services.websearch.url_guard import UrlRefused, safe_get
 
 logger = get_logger(__name__)
 
@@ -242,28 +243,63 @@ def select_passage(
 class SiteReader:
     """Lit les sites institutionnels sans passer par un moteur tiers."""
 
-    async def _fetch(self, client, url: str) -> Optional[str]:
-        """Récupère une page, avec cache court et plafond de taille."""
+    async def _fetch(
+        self, client, url: str, source: Optional[OfficialSource] = None
+    ) -> Optional[str]:
+        """
+        Récupère une page, avec cache court, contrôle des destinations et
+        plafond d'octets appliqué au flux (action W01).
+
+        L'appel était auparavant `client.get(url, follow_redirects=True)` : la
+        liste des domaines institutionnels ne gouvernait que la première
+        requête, et un site autorisé répondant `302 Location:
+        http://elasticsearch:9200/` emmenait le lecteur sur l'index interne.
+        Le plafond de taille, lui, s'appliquait à `response.content`, donc
+        après téléchargement intégral.
+
+        `source` est transmise pour que le périmètre du domaine soit vérifié à
+        **chaque** saut de redirection, et non seulement sur l'URL de départ.
+        """
         cached = _cache.get(url)
         if cached and time.time() - cached.fetched_at < _CACHE_TTL_S:
             return cached.html
 
+        allow = (lambda candidate: _same_site(candidate, source)) if source else None
+
         try:
-            response = await client.get(url, timeout=_PAGE_TIMEOUT_S, follow_redirects=True)
+            fetched = await safe_get(
+                client,
+                url,
+                max_bytes=_MAX_HTML_BYTES,
+                timeout=_PAGE_TIMEOUT_S,
+                allow=allow,
+            )
+        except UrlRefused as refus:
+            # Journalisé en information et non en débogage : une destination
+            # refusée n'est pas une page absente. Répétée, elle mérite un
+            # regard — un site institutionnel qui redirige vers une adresse
+            # interne est soit détourné, soit mal configuré.
+            logger.info(
+                "destination_web_refusee", url=refus.url[:90], motif=refus.reason
+            )
+            return None
         except Exception as exc:
             logger.debug("site_fetch_failed", url=url[:90], error=type(exc).__name__)
             return None
 
-        if response.status_code >= 400:
-            logger.debug("site_fetch_status", url=url[:90], status=response.status_code)
-            return None
-        if "html" not in response.headers.get("content-type", "").lower():
-            return None
-        if len(response.content) > _MAX_HTML_BYTES:
+        if fetched is None:
             return None
 
-        _cache[url] = _CacheEntry(html=response.text, fetched_at=time.time())
-        return response.text
+        if len(fetched.redirect_chain) > 1:
+            # La chaîne est conservée dans le journal : une redirection
+            # légitime se distingue mal d'une tentative sans cette trace.
+            logger.debug(
+                "page_atteinte_apres_redirection",
+                chaine=[u[:90] for u in fetched.redirect_chain],
+            )
+
+        _cache[url] = _CacheEntry(html=fetched.text, fetched_at=time.time())
+        return fetched.text
 
     async def read_institution(
         self,
@@ -282,9 +318,9 @@ class SiteReader:
 
         async with httpx.AsyncClient(headers=_HEADERS) as client:
             home_url = f"https://{source.domain}"
-            html = await self._fetch(client, home_url)
+            html = await self._fetch(client, home_url, source)
             if html is None:
-                html = await self._fetch(client, f"https://www.{source.domain}")
+                html = await self._fetch(client, f"https://www.{source.domain}", source)
                 if html is None:
                     return []
                 home_url = f"https://www.{source.domain}"
@@ -302,7 +338,7 @@ class SiteReader:
             scored_links.sort(key=lambda item: item[0], reverse=True)
 
             for _, url, label in scored_links[:max_pages]:
-                page_html = await self._fetch(client, url)
+                page_html = await self._fetch(client, url, source)
                 if page_html is None:
                     continue
                 page_title, page_text, density = extract_text(page_html)

@@ -9,9 +9,12 @@ n'apparaît pas littéralement dans les extraits fournis.
 """
 from __future__ import annotations
 
+from typing import Optional
+
 from app.core.constants import USER_PROFILES
 from app.models.domain import Language, UserProfile
 from app.models.schemas import RetrievedChunk
+from app.services.generation.context_fence import Fence, new_fence
 
 
 # ── Prompts système par langue ────────────────────────────────────────────────
@@ -141,6 +144,7 @@ def build_system_prompt(
 def build_context_prompt(
     chunks: list[RetrievedChunk],
     language: Language = Language.FR,
+    fence: Optional[Fence] = None,
 ) -> str:
     """
     Formate les chunks récupérés en contexte pour le LLM.
@@ -149,9 +153,24 @@ def build_context_prompt(
     référence d'article lorsqu'elle a été extraite à l'ingestion). Ces
     annotations constituent les SEULES références que le modèle est autorisé
     à reprendre.
+
+    Le contenu de chaque extrait est enfermé entre des bornes portant un jeton
+    tiré au sort par requête, et ses marqueurs structurants sont désarmés
+    (action W06). Il était auparavant interpolé tel quel, à la suite d'une
+    ligne `=== EXTRAITS RÉCUPÉRÉS ===` — la syntaxe même des vraies
+    instructions. Un passage pouvait donc se faire passer pour une consigne,
+    ou porter sa propre ligne `[Source: Code pénal, art. 999]` que le modèle
+    aurait recopiée en citation.
+
+    `fence` vient de l'appelant pour que la consigne système et les extraits
+    portent le même jeton. Sans lui, des bornes sont tirées ici : le
+    désarmement s'applique de toute façon, mais la consigne manquera.
     """
     if not chunks:
         return ""
+
+    if fence is None:
+        fence = new_fence()
 
     if language == Language.EN:
         header = (
@@ -193,9 +212,12 @@ def build_context_prompt(
         if meta.get("doc_type"):
             source_info += f" [{meta['doc_type']}]"
 
+        # La ligne de référence reste hors des bornes : elle est produite par
+        # l'application depuis la base, et c'est elle qui fait foi. Le contenu
+        # vient du document, et entre donc dans les bornes.
         parts.append(
             f"\n[{chunk_label} {i}] {source_label}: {source_info}\n"
-            f"{chunk.content}"
+            f"{fence.wrap(f'{chunk_label} {i}', chunk.content)}"
         )
 
     return "\n".join(parts)
@@ -283,7 +305,11 @@ def build_survey_prompt(
         )
         outline_header = "=== OSSATURE (données indexées, non citables comme texte) ==="
 
-    context_str = build_context_prompt(chunks, language)
+    # Un même jeton de bornes pour la consigne et les extraits : la consigne
+    # désigne nommément les bornes, elle doit donc porter les mêmes.
+    fence = new_fence()
+    context_str = build_context_prompt(chunks, language, fence=fence)
+    instructions = instructions + fence.instruction(language == Language.EN)
     user_prompt = (
         f"{outline_header}\n{outline}\n\n"
         f"{context_str}"
@@ -309,8 +335,14 @@ def build_full_prompt(
     """
     system_prompt = build_system_prompt(language, profile)
 
+    # La frontière des données est annoncée dans la consigne système, et les
+    # extraits portent les mêmes bornes (action W06). Les deux viennent du
+    # même tirage, sans quoi la consigne désignerait des bornes absentes.
+    fence = new_fence()
+    system_prompt = system_prompt + fence.instruction(language == Language.EN)
+
     # Contexte des chunks
-    context_str = build_context_prompt(chunks, language)
+    context_str = build_context_prompt(chunks, language, fence=fence)
 
     # Sources web officielles : bloc distinct, AVANT le contexte de session.
     # Les fondre dans le contexte de conversation les faisait ignorer — le

@@ -131,9 +131,21 @@ class IngestionService:
             all_chunks: list[ChunkResult] = []
             global_chunk_index = 0
 
+            # Numéro imprimé par page (action D04). Relevé **ici** et non sur
+            # le contenu des chunks : la pagination vit en tête ou en pied de
+            # page, et le découpage par article la laisse hors du chunk. Un
+            # premier branchement la cherchait dans le chunk et ne trouvait
+            # jamais rien — constaté sur une ingestion réelle.
+            from app.services.ingestion.provenance import detect_printed_page
+
+            printed_pages: dict[int, int] = {}
+
             if pages_content:
                 # Traitement page par page
                 for page_num, page_text in pages_content:
+                    imprime = detect_printed_page(page_text)
+                    if imprime is not None:
+                        printed_pages[page_num] = imprime
                     cleaned = clean_extracted_text(page_text, metadata.language.value)
                     if not is_content_sufficient(cleaned):
                         continue
@@ -183,7 +195,9 @@ class IngestionService:
 
             # ── Étape 5 : Persistance PostgreSQL ─────────────────────────────
             await report("persistance", 90, "Enregistrement des métadonnées")
-            await self._persist_to_db(doc_id, path, metadata, all_chunks, ocr_used, request)
+            await self._persist_to_db(
+                doc_id, path, metadata, all_chunks, ocr_used, request, printed_pages
+            )
 
             # ── Étape 6 : Graphe de connaissances ────────────────────────────
             # Réservé au corpus global. Les pièces jointes de conversation
@@ -556,10 +570,51 @@ class IngestionService:
         chunks: list[ChunkResult],
         ocr_used: bool,
         request: IngestRequest,
+        printed_pages: Optional[dict[int, int]] = None,
     ) -> None:
-        """Persiste le document et ses chunks dans PostgreSQL."""
+        """
+        Persiste le document et ses chunks dans PostgreSQL.
+
+        Renseigne la provenance (action D04) : empreinte du fichier reçu, nom
+        d'origine, date d'accès, et numéro de page imprimé par chunk quand il
+        a pu être lu. Ces colonnes existaient vides après la migration 005 ;
+        sans ce branchement elles le seraient restées, et la provenance aurait
+        été un schéma sans contenu.
+        """
+        from datetime import datetime, timezone
+
         from app.models.db_models import Chunk, Document
+        from app.services.ingestion.provenance import file_digest, page_offset
         from app.storage.postgres_client import get_db_session
+
+        printed_pages = printed_pages or {}
+
+        # Décalage retenu : le plus fréquent parmi les pages dont la
+        # pagination a été lue. La médiane plutôt qu'une page prise au hasard,
+        # parce qu'une page de garde mal lue donnerait un écart aberrant. Il
+        # n'est pas appliqué pour déduire les pages manquantes — un ouvrage à
+        # pagination multiple en serait faussé — mais conservé pour qu'un
+        # audit d'échantillon le constate.
+        ecarts = [
+            page_offset(physique, imprime)
+            for physique, imprime in printed_pages.items()
+        ]
+        ecarts = [e for e in ecarts if e is not None]
+        ecart_retenu = None
+        if ecarts:
+            ecarts.sort()
+            ecart_retenu = ecarts[len(ecarts) // 2]
+
+        # L'empreinte est calculée sur le fichier reçu, avant toute
+        # transformation : c'est elle qui identifie ce qui est entré, et elle
+        # survit au renommage comme au déplacement.
+        try:
+            digest = file_digest(path)
+        except OSError as exc:
+            # Un fichier devenu illisible ne doit pas faire perdre l'ingestion :
+            # l'empreinte manque, et `NULL` se lit « non établi ».
+            logger.warning("empreinte_non_calculee", doc_id=doc_id, error=str(exc))
+            digest = None
 
         async with get_db_session() as session:
             # Document
@@ -576,6 +631,15 @@ class IngestionService:
                 date_document=metadata.date_document,
                 ocr_used=ocr_used,
                 status=IngestionStatus.COMPLETED.value,
+                # ── Provenance (action D04) ──────────────────────────────────
+                sha256=digest,
+                original_filename=(request.source or path.name),
+                # Le fichier vient d'être déposé : la date d'accès est
+                # celle-ci. Elle reste distincte de `ingested_at`, qui dira
+                # quand le traitement a eu lieu — et ni l'une ni l'autre ne
+                # dit quoi que ce soit de l'actualité juridique du texte.
+                accessed_at=datetime.now(timezone.utc),
+                page_offset=ecart_retenu,
             )
             session.add(doc)
 
@@ -591,6 +655,13 @@ class IngestionService:
                     language=metadata.language.value,
                     chunk_strategy=chunk.strategy,
                     article_ref=chunk.article_ref,
+                    # Numéro imprimé sur la page, lu dans le texte du chunk
+                    # (action D04). `None` quand la pagination n'est pas
+                    # lisible — fréquent sur un scan — et le localisateur dit
+                    # alors explicitement qu'il donne la page du fichier.
+                    printed_page=(
+                        printed_pages.get(chunk.page) if chunk.page is not None else None
+                    ),
                 )
                 session.add(db_chunk)
 

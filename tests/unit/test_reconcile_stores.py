@@ -111,15 +111,37 @@ def test_une_continuation_n_a_pas_de_noeud():
 
 def test_les_collisions_de_libelles_sont_rapportees():
     """
-    Défaut constaté : « Chapter 1 » et « Section 1 » mènent tous deux au nœud
-    « {doc}:1 ». Un passage retrouvé sous l'un traverserait vers la disposition
-    de l'autre, sans erreur visible.
+    Deux libellés distincts menant au même nœud : un passage retrouvé sous
+    l'un traverserait vers la disposition de l'autre, sans erreur visible.
+
+    Le couple d'origine de ce test était « Chapter 1 » / « Section 1 », la
+    collision réellement constatée sur le corpus. Elle n'existe plus : l'action
+    K04 a corrigé `article_number` pour qu'un libellé de **division** ne livre
+    aucun numéro — un chapitre n'est pas une disposition. Le test garde son
+    objet avec un couple qui collisionne encore : dans un texte qui numérote
+    à la fois ses articles et ses sections, « Article 103 » et
+    « Section 103 » désignent deux dispositions différentes et mènent au même
+    identifiant.
     """
     expected, collisions, _ = graph_identifiers(
+        {(DOC, "Article 103"), (DOC, "Section 103")}
+    )
+    assert expected == {f"{DOC}:103"}
+    assert collisions == {f"{DOC}:103": {"Article 103", "Section 103"}}
+
+
+def test_un_libelle_de_division_ne_collisionne_plus_avec_une_disposition():
+    """
+    La collision corrigée, vérifiée ici du côté de l'outil de réconciliation :
+    « Chapter 1 » n'a plus de nœud, et se retrouve parmi les libellés sans
+    numéro plutôt que de partager celui de « Section 1 ».
+    """
+    expected, collisions, unnumbered = graph_identifiers(
         {(DOC, "Chapter 1"), (DOC, "Section 1")}
     )
     assert expected == {f"{DOC}:1"}
-    assert collisions == {f"{DOC}:1": {"Chapter 1", "Section 1"}}
+    assert collisions == {}
+    assert (DOC, "Chapter 1") in unnumbered
 
 
 def test_deux_articles_distincts_ne_collisionnent_pas():

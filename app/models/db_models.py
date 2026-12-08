@@ -102,7 +102,43 @@ class Document(Base):
     institution: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
     jurisdiction: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
     version: Mapped[str] = mapped_column(String(64), nullable=False, default="1.0")
+    #: Date unique et ambiguë : elle ne dit pas laquelle des quatre elle porte.
+    #: Conservée pour les documents déjà ingérés ; les colonnes ci-dessous la
+    #: remplacent (action D04).
     date_document: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+
+    # ── Provenance et dates distinctes (action D04) ───────────────────────────
+    # Quatre dates se jouent, et les confondre fait dire au système des choses
+    # fausses. `ingested_at` ci-dessous mesure le travail du système ; elle ne
+    # dit **rien** de l'actualité juridique du texte, et l'en déduire est
+    # l'inférence que l'action D04 interdit nommément.
+
+    #: Empreinte du fichier reçu. Seule identité qui survive au renommage et
+    #: au déplacement — c'est elle qui a permis au registre du corpus de
+    #: retrouver 547 noms d'origine après classement.
+    sha256: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    #: Nom sous lequel le document est arrivé, avant toute normalisation.
+    original_filename: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    #: Quand le fichier a été obtenu de sa source.
+    accessed_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    #: Quand l'acte a été pris. Extraite du préambule à l'ingestion.
+    promulgated_on: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    #: Depuis quand il s'applique. Distincte de la précédente : un décret pris
+    #: en décembre peut n'entrer en vigueur qu'au 1er janvier suivant.
+    applicable_from: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    #: Texte que celui-ci modifie, s'il est présent au corpus. Permet de
+    #: distinguer une version amendée de l'originale au lieu de les
+    #: présenter comme deux textes sans lien.
+    amends_document_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    #: Décalage constaté entre page du fichier et page imprimée, quand il est
+    #: établi. Un PDF à page de garde et sommaire décale de deux ou trois.
+    page_offset: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     ocr_used: Mapped[bool] = mapped_column(Boolean, default=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
     ingested_at: Mapped[datetime] = mapped_column(
@@ -144,7 +180,14 @@ class Chunk(Base):
     )
     content: Mapped[str] = mapped_column(Text, nullable=False)
     chunk_index: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    #: Page du **fichier**, telle que l'extracteur la numérote.
     page: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    #: Numéro **imprimé** sur la page, quand il a pu être lu (action D04).
+    #: Les deux diffèrent dès qu'un PDF comporte une page de garde : citer
+    #: « p. 12 » envoie alors le lecteur à la page 8 de l'ouvrage. `None`
+    #: signifie que la pagination n'a pas été lue — fréquent sur un scan — et
+    #: le localisateur dit alors explicitement qu'il donne la page du fichier.
+    printed_page: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     token_count: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     language: Mapped[str] = mapped_column(String(10), nullable=False, default="unknown")
     chunk_strategy: Mapped[str] = mapped_column(String(32), default="fixed_size")

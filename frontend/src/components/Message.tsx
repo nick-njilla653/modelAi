@@ -22,10 +22,16 @@ const PRIORITY_LABELS: Record<number, string> = {
  * cinq passages de cette réponse, la seconde compte sur tout le corpus.
  * Afficher le décompte global sous la première ferait croire à une couverture
  * que le graphe n'a pas établie ici.
+ *
+ * Chaque renvoi porte son texte d'appartenance (action K04). Il n'affichait
+ * que le numéro — « art. 103 » — alors que l'API transmet `doc_title` et que
+ * l'identité d'un article dans le graphe est le couple (document, numéro). Le
+ * corpus contient deux codes pénaux : « art. 103 » seul désigne deux
+ * dispositions différentes, et l'interface disait donc autre chose que l'API.
  */
 function describeScope(piece: GraphEvidence): string {
   const refs = piece.articles
-    .map((a) => `art. ${a.number}`)
+    .map((a) => (a.doc_title ? `art. ${a.number} (${a.doc_title})` : `art. ${a.number}`))
     .join(", ");
 
   if (piece.kind === "article") {
@@ -38,6 +44,9 @@ function describeScope(piece: GraphEvidence): string {
   }
 
   if (piece.scope === "passages") {
+    // « Nommée par » et non « compétente pour » : qu'un article cite une
+    // autorité n'établit pas qu'elle soit compétente sur son objet
+    // (action K04). Le graphe constate une mention, rien de plus.
     return `Nommée par les dispositions retrouvées${refs ? ` : ${refs}` : ""}`;
   }
 
@@ -270,7 +279,10 @@ export function Message({ message, selectedCitationId, onSelectCitation }: Messa
           </span>
           <p className="graph-evidence-caveat">
             Des relations entre dispositions, et non des extraits : le graphe
-            indique quelle autorité un article nomme, pas ce qu'il dit.
+            indique quelle autorité un article <strong>nomme</strong>, pas ce
+            qu'il dit — et une mention n'établit pas une compétence. Les
+            décomptes ci-dessous sont des effectifs de relations, non un
+            degré de confiance.
           </p>
           {message.graphEvidence!.map((piece) => (
             <div key={`${piece.kind}-${piece.label}`} className="graph-piece">
@@ -281,9 +293,13 @@ export function Message({ message, selectedCitationId, onSelectCitation }: Messa
                 )}
               </span>
               <span className="graph-piece-body">{describeScope(piece)}</span>
+              {/* « Émettrice » est une relation établie — l'autorité signataire
+                  relevée au préambule — et se distingue donc d'une simple
+                  mention. Les deux sont affichées sous des libellés
+                  différents pour qu'on ne les confonde pas. */}
               {piece.issued_texts.length > 0 && (
                 <span className="graph-piece-body">
-                  Émettrice de&nbsp;: {piece.issued_texts.join(", ")}
+                  Autorité signataire de&nbsp;: {piece.issued_texts.join(", ")}
                 </span>
               )}
             </div>

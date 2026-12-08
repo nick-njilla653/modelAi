@@ -620,8 +620,35 @@ class CognitiveOrchestrator:
         citations, unresolved = generation_service._extract_citations(
             answer, state.retrieved_chunks, state.survey_index_pages or None
         )
+
+        # L'audit assertion par assertion (action G02) doit être calculé ici
+        # aussi : le chemin diffusé n'appelle pas `generate_answer`, qui le
+        # produit pour `/query`. Il manquait donc, et une requête réelle a
+        # rendu `citation_report: null` alors que les tests passaient — ils
+        # vérifiaient la présence du champ dans le `done`, pas son
+        # remplissage. Le contrôle sur la pile a trouvé ce que le test ne
+        # pouvait pas voir.
+        citation_report = generation_service._audit_citations(
+            answer, state.retrieved_chunks, state.survey_index_pages or None
+        )
+
         safety_flags: list[SafetyFlag] = []
         warnings: list[str] = list(state.warnings)
+
+        localisateurs_faux = [
+            check
+            for check in citation_report["_checks"]
+            if check.observed_article is not None or check.observed_page is not None
+        ]
+        if localisateurs_faux:
+            safety_flags.append(SafetyFlag.UNSUPPORTED_CLAIMS)
+            warnings.append(
+                "Localisateurs cités en désaccord avec les passages : "
+                + " ; ".join(
+                    (check.mismatch or check.raw_reference)
+                    for check in localisateurs_faux[:3]
+                )
+            )
 
         if not citations:
             safety_flags.append(SafetyFlag.UNSUPPORTED_CLAIMS)
@@ -649,6 +676,11 @@ class CognitiveOrchestrator:
             uncertainty_score=state.retrieval_score,
             safety_flags=safety_flags,
             warnings=warnings,
+            # Les clés privées de l'audit ne partent pas dans la réponse : ce
+            # sont des objets internes, et le résumé suffit à l'appelant.
+            citation_report={
+                k: v for k, v in citation_report.items() if not k.startswith("_")
+            },
             language_detected=state.language,
             latency_ms=latency_ms,
             model_used=self.settings.llm_model,

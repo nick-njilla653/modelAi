@@ -165,11 +165,37 @@ def article_number(article_ref: str) -> Optional[str]:
     reconstituer ce numéro exactement comme le peuplement l'a fait. Deux
     implémentations divergentes donneraient des identifiants qui ne se
     rejoignent pas, et la traversée retournerait vide sans erreur.
+
+    **Un libellé de division n'est pas une disposition** (action K04). La
+    réconciliation des stockages a relevé une collision : « Chapter 1 » et
+    « Section 1 » menaient tous deux au nœud « {doc}:1 », si bien qu'un
+    passage retrouvé sous l'un traversait vers la disposition de l'autre, sans
+    erreur visible. Les mots de division sont donc écartés.
+
+    Sur ce corpus, « Section » **est** l'unité de disposition : le Code de
+    procédure pénale en version anglaise numérote ses articles ainsi — 677
+    « Article », 545 « Section », et un seul « Chapter », qui était la
+    collision. Un code français employant « Section » comme subdivision
+    demanderait de revoir cette liste ; elle est donc écrite ici, et non
+    devinée.
     """
     if not article_ref or "(suite)" in article_ref or "(cont.)" in article_ref:
         return None
+    if _DIVISION_LABEL.match(article_ref.strip()):
+        return None
     match = re.search(r"(\d{1,4}(?:[-\s]\d{1,4})?(?:\s*(?:bis|ter|quater))?)", article_ref)
     return re.sub(r"\s+", " ", match.group(1)).strip() if match else None
+
+
+#: Mots qui ouvrent une **division** du texte, non une disposition. Le motif
+#: est ancré au début du libellé : « article 5 du chapitre II » reste un
+#: article, c'est le premier mot qui dit ce que le libellé désigne.
+_DIVISION_LABEL = re.compile(
+    r"^\W*(chapitre|chapter|titre|title|livre|book|partie|part|"
+    r"annexe|annex|appendice|appendix|pr[eé]ambule|preamble|"
+    r"sous-titre|subtitle|paragraphe|paragraph)\b",
+    re.IGNORECASE,
+)
 
 
 #: Nom historique, conservé pour les appels internes et les tests existants.

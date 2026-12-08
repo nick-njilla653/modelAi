@@ -63,6 +63,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -209,9 +210,41 @@ def graph_identifiers(
     collisions = {
         identifier: labels
         for identifier, labels in by_identifier.items()
-        if len(labels) > 1
+        if len(labels) > 1 and not _meme_disposition_deux_langues(labels)
     }
     return expected, collisions, unnumbered
+
+
+#: Mots qui désignent une disposition, par langue. Un acte camerounais
+#: bilingue porte « Article 10 » en français et « Section 10 » en anglais : ce
+#: sont deux écritures de la **même** disposition, et les réunir en un nœud est
+#: juste.
+_MOTS_DE_DISPOSITION = frozenset({"article", "articles", "section", "sections", "art", "sec"})
+
+
+def _meme_disposition_deux_langues(labels: set[str]) -> bool:
+    """
+    Vrai si les libellés ne diffèrent que par le mot qui nomme la disposition.
+
+    Sans ce discernement, l'outil signalait 49 collisions sur un corpus de 25
+    documents — toutes des actes bilingues où le même article porte son nom
+    français et son nom anglais. Vérifié sur un cas : « Article 10 » et
+    « Section 10 » du même texte donnent bien la même disposition, l'une
+    étant la traduction de l'autre.
+
+    Noyer les vraies ambiguïtés sous des faux positifs revient à n'en signaler
+    aucune : un tableau qui annonce 49 anomalies attendues sera ignoré le jour
+    où il en annoncera une vraie.
+
+    Reste signalé : tout le reste, dont un « Chapitre 1 » qui partagerait le
+    numéro d'une « Section 1 » — et celui-là est bien une ambiguïté, puisqu'une
+    division n'est pas une disposition.
+    """
+    restes = set()
+    for label in labels:
+        mots = [m for m in re.split(r"[^0-9a-zA-Z]+", label.lower()) if m]
+        restes.add(tuple(m for m in mots if m not in _MOTS_DE_DISPOSITION))
+    return len(restes) == 1
 
 
 def overall_verdict(

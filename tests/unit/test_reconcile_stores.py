@@ -114,20 +114,24 @@ def test_les_collisions_de_libelles_sont_rapportees():
     Deux libellés distincts menant au même nœud : un passage retrouvé sous
     l'un traverserait vers la disposition de l'autre, sans erreur visible.
 
-    Le couple d'origine de ce test était « Chapter 1 » / « Section 1 », la
-    collision réellement constatée sur le corpus. Elle n'existe plus : l'action
-    K04 a corrigé `article_number` pour qu'un libellé de **division** ne livre
-    aucun numéro — un chapitre n'est pas une disposition. Le test garde son
-    objet avec un couple qui collisionne encore : dans un texte qui numérote
-    à la fois ses articles et ses sections, « Article 103 » et
-    « Section 103 » désignent deux dispositions différentes et mènent au même
-    identifiant.
+    Ce test a changé d'exemple deux fois, et chaque fois parce qu'un correctif
+    avait supprimé la collision précédente :
+
+      — « Chapter 1 » / « Section 1 » : écarté par l'action K04, un libellé
+        de division ne livrant plus de numéro ;
+      — « Article 103 » / « Section 103 » : reconnu comme la même disposition
+        en deux langues, ce qu'il est dans un acte bilingue.
+
+    Reste le cas où les libellés diffèrent par autre chose que le mot qui
+    nomme la disposition : « Article 103 » et « Article 103 modifié » désignent
+    peut-être deux versions, et les réunir en un nœud fait perdre la
+    distinction.
     """
     expected, collisions, _ = graph_identifiers(
-        {(DOC, "Article 103"), (DOC, "Section 103")}
+        {(DOC, "Article 103"), (DOC, "Article 103 modifié")}
     )
     assert expected == {f"{DOC}:103"}
-    assert collisions == {f"{DOC}:103": {"Article 103", "Section 103"}}
+    assert collisions == {f"{DOC}:103": {"Article 103", "Article 103 modifié"}}
 
 
 def test_un_libelle_de_division_ne_collisionne_plus_avec_une_disposition():
@@ -213,3 +217,40 @@ def test_le_motif_nomme_les_stockages_en_ecart():
 def test_un_perimetre_sans_piece_jointe_est_etanche():
     verdict = overall_verdict([compare_identifiers("milvus", set(), set())], _sealed(0))
     assert verdict["conforme"] is True
+
+
+# ── Traduction bilingue contre ambiguïté réelle ───────────────────────────────
+
+def test_un_acte_bilingue_ne_produit_pas_de_collision():
+    """
+    Un acte camerounais bilingue porte « Article 10 » en français et
+    « Section 10 » en anglais : deux écritures de la **même** disposition, et
+    les réunir en un nœud est juste.
+
+    Vérifié sur le corpus : « Article 10." En cas de refus de déclaration… »
+    et « Section 10: In the event of refusal to declare… » sont le même
+    article de la loi de 2006 sur la déclaration des biens.
+
+    Sans ce discernement, l'outil signalait 49 collisions sur 25 documents,
+    toutes attendues. Noyer les vraies ambiguïtés sous des faux positifs
+    revient à n'en signaler aucune.
+    """
+    _, collisions, _ = graph_identifiers({(DOC, "Article 10"), (DOC, "Section 10")})
+    assert collisions == {}
+
+
+def test_une_subdivision_reste_une_ambiguite():
+    """
+    « Alinéa 6 » et « Article 6 » ne sont pas deux langues : un alinéa est une
+    subdivision d'un article. Relevé sur le corpus élargi, et c'est la seule
+    collision qui restait une fois les traductions écartées.
+
+    `article_number` écarte désormais les alinéas, si bien que le couple ne
+    produit plus qu'un seul identifiant — mais la règle de détection doit
+    rester capable de distinguer ce cas d'une traduction.
+    """
+    from scripts.ingest.reconcile_stores import _meme_disposition_deux_langues
+
+    assert _meme_disposition_deux_langues({"Article 10", "Section 10"}) is True
+    assert _meme_disposition_deux_langues({"Alinéa 6", "Article 6"}) is False
+    assert _meme_disposition_deux_langues({"Chapter 1", "Section 1"}) is False

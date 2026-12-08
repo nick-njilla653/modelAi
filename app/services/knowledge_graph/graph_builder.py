@@ -193,6 +193,11 @@ def article_number(article_ref: str) -> Optional[str]:
 _DIVISION_LABEL = re.compile(
     r"^\W*(chapitre|chapter|titre|title|livre|book|partie|part|"
     r"annexe|annex|appendice|appendix|pr[eé]ambule|preamble|"
+    # Un alinéa est une subdivision **d'un** article, non un article. La
+    # réconciliation du corpus élargi a relevé « Alinéa 6 » et « Article 6 »
+    # menant au même nœud : un passage retrouvé sous l'un aurait traversé
+    # vers l'autre, qui n'est pas la même disposition.
+    r"alin[eé]as?|subsection|"
     r"sous-titre|subtitle|paragraphe|paragraph)\b",
     re.IGNORECASE,
 )

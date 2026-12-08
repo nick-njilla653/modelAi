@@ -373,6 +373,25 @@ export function App() {
         account={account}
         onSignOut={() => {
           abortRef.current?.abort();
+          // Tout l'etat de conversation est vide avant de rendre le jeton.
+          //
+          // Il ne l'etait pas, et c'est ce qui rendait la fuite visible : le
+          // composant n'est pas demonte a la deconnexion — `if (!token)
+          // return <LoginView />` sort du rendu sans detruire l'etat — si bien
+          // que le compte suivant retrouvait a l'ecran la conversation du
+          // precedent, son identifiant de session compris, et pouvait la
+          // poursuivre. Le serveur refuse maintenant cette poursuite (404),
+          // mais afficher la conversation d'autrui restait une fuite en soi.
+          setMessages([]);
+          setSessions([]);
+          setSessionDocs([]);
+          setSessionId(newId());
+          setActiveSessionId(null);
+          setSelectedCitationId(null);
+          setPanelMode(null);
+          setIngestOpen(false);
+          setView("chat");
+          setProfile("citizen");
           clearSession();
         }}
       />

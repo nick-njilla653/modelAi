@@ -811,7 +811,9 @@ class CognitiveOrchestrator:
 
         # Contexte de session : d'abord depuis PostgreSQL, sinon depuis la requête
         if state.request.session_id:
-            db_context = await self._load_session_history(state.request.session_id)
+            db_context = await self._load_session_history(
+                state.request.session_id, state.request.user_id
+            )
             if db_context:
                 state.session_context = db_context
             elif state.request.session_context:
@@ -828,8 +830,28 @@ class CognitiveOrchestrator:
         )
         return state
 
-    async def _load_session_history(self, session_id: str) -> str:
-        """Charge les N derniers échanges d'une session depuis PostgreSQL (Sprint 3)."""
+    async def _load_session_history(
+        self, session_id: str, user_id: Optional[str] = None
+    ) -> str:
+        """
+        Charge les N derniers échanges d'une session depuis PostgreSQL.
+
+        **Filtré sur le compte**, et c'est le point. La version précédente ne
+        filtrait que sur `session_id` : un compte qui posait une question avec
+        l'identifiant de conversation d'un autre recevait l'historique de cet
+        autre dans son prompt. Mesuré le 8 décembre 2026 — « Q: Quel est le
+        statut du dossier de M. X ? / R: Le dossier est classé sans suite. »
+
+        La route refuse déjà une conversation qui n'est pas celle de
+        l'appelant (`session_guard.claim_or_verify`). Ce filtre est la seconde
+        barrière : le défaut venait précisément d'un contrôle posé partout
+        sauf à un endroit, et un seul verrou laisse ce genre d'oubli passer.
+
+        `user_id` absent — appel interne, évaluation hors authentification —
+        ne charge **rien** plutôt que tout : refuser par défaut.
+        """
+        if not user_id:
+            return ""
         try:
             from app.storage.postgres_client import get_db_session
             from app.models.db_models import QueryLog
@@ -839,6 +861,7 @@ class CognitiveOrchestrator:
                 result = await db.execute(
                     select(QueryLog)
                     .where(QueryLog.session_id == session_id)
+                    .where(QueryLog.user_id == str(user_id))
                     .order_by(QueryLog.created_at.desc())
                     .limit(self.settings.session_history_max_turns)
                 )

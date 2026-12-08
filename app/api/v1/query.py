@@ -15,10 +15,37 @@ from app.api.deps import current_usager
 from app.core.dependencies import get_orchestrator_dep, get_audit_dep
 from app.core.logging import get_logger
 from app.models.schemas import QueryRequest, QueryResponse
+from app.services.auth.session_guard import SessionNotOwned, claim_or_verify
 from app.services.auth.user_service import Account
 
 router = APIRouter(tags=["query"])
 logger = get_logger(__name__)
+
+
+async def _verifier_conversation(request: QueryRequest, account: Account) -> None:
+    """
+    Refuse d'écrire dans la conversation d'un autre compte.
+
+    L'action M01 avait posé ce contrôle sur les routes qui **lisent** une
+    conversation, et l'avait oublié sur celle qui l'écrit. Or l'orchestrateur
+    charge les derniers échanges de la conversation et les place dans le
+    prompt : poser une question avec l'identifiant d'autrui renvoyait son
+    historique dans la réponse, et y ajoutait son propre tour.
+
+    Le refus prend la forme d'un 404, comme sur les autres routes : dire
+    « interdit » confirmerait l'existence de la conversation, et un
+    identifiant suffirait à sonder ce que les autres ont demandé.
+    """
+    if not request.session_id:
+        return
+    try:
+        await claim_or_verify(
+            str(request.session_id),
+            account,
+            language=request.language.value if request.language else None,
+        )
+    except SessionNotOwned as refus:
+        raise HTTPException(status_code=404, detail=str(refus)) from None
 
 
 @router.post(
@@ -48,6 +75,7 @@ async def query(
     déclarer qui il est.
     """
     request.user_id = account.id
+    await _verifier_conversation(request, account)
     trace_id = http_request.headers.get("X-Trace-ID", str(uuid.uuid4()))
     start = time.perf_counter()
 
@@ -108,6 +136,7 @@ async def query_stream(
     corps de la requête (action M01).
     """
     request.user_id = account.id
+    await _verifier_conversation(request, account)
 
     import json as _json
 

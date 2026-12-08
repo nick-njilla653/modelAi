@@ -1823,3 +1823,34 @@ button {
     display: none;
   }
 }
+
+/* ── Honnêteté du flux et des citations (actions G07, G02) ───────────────── */
+
+/* Dit que le texte affiché est provisoire. Discret : il accompagne la
+   rédaction, il ne doit pas la concurrencer. */
+.answer-provisional {
+  margin: 6px 0 0;
+  font-size: 0.74rem;
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+/* Un résultat non vérifié, lui, doit se voir. */
+.answer-unverified {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  border-left: 2px solid var(--warn);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--warn-bg);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.citation-stat {
+  color: var(--text-muted);
+}
+
+/* Couverture faible : la précision seule donnerait une fausse assurance. */
+.citation-stat.weak {
+  color: var(--warn);
+}

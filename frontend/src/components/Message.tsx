@@ -152,6 +152,33 @@ export function Message({ message, selectedCitationId, onSelectCitation }: Messa
         )}
       </div>
 
+      {/* Texte en cours : il n'a traversé ni la vérification des citations,
+          ni le contrôle des localisateurs, ni le calcul de confiance
+          (action G07). L'afficher sans le dire laissait croire à un résultat
+          contrôlé. */}
+      {message.streaming && message.content && message.verified === false && (
+        <p className="answer-provisional" aria-live="polite">
+          Texte en cours de rédaction — citations et vérifications à la fin.
+        </p>
+      )}
+
+      {/* Résultat livré sans que la vérification ait pu tourner. */}
+      {!message.streaming && message.verificationError && (
+        <p className="answer-unverified" role="alert">
+          Réponse non vérifiée : le contrôle final a échoué (
+          {message.verificationError}). Les citations affichées n'ont pas été
+          recoupées.
+        </p>
+      )}
+
+      {/* Fragment conservé après une interruption : ni complet, ni vérifié. */}
+      {!message.streaming && message.partial && message.content && (
+        <p className="answer-unverified" role="alert">
+          Texte incomplet et non vérifié : la génération s'est interrompue avant
+          la fin.
+        </p>
+      )}
+
       {flags.map((flag) => {
         const info = FLAG_LABELS[flag];
         if (!info) return null;
@@ -268,8 +295,38 @@ export function Message({ message, selectedCitationId, onSelectCitation }: Messa
         <div className="msg-meta">
           {message.intent && <span>{message.intent}</span>}
           {message.modelUsed && <span>{message.modelUsed}</span>}
+          {/* TTFT avant la durée totale, et distinct d'elle (action G07) :
+              à deux tokens par seconde, le premier token est ce que
+              l'utilisateur ressent, la durée totale ce qu'il attend. */}
+          {message.ttftMs != null && (
+            <span title="Temps jusqu'au premier mot">
+              1er mot {(message.ttftMs / 1000).toFixed(1)} s
+            </span>
+          )}
           {message.latencyMs != null && (
-            <span>{(message.latencyMs / 1000).toFixed(1)} s</span>
+            <span title="Durée totale">{(message.latencyMs / 1000).toFixed(1)} s</span>
+          )}
+          {/* Précision et couverture ensemble (action G02) : la première
+              seule récompenserait la prudence. */}
+          {message.citationReport?.precision_citations != null && (
+            <span
+              title={message.citationReport.lecture}
+              className={
+                (message.citationReport.couverture_citations ?? 1) < 0.5
+                  ? "citation-stat weak"
+                  : "citation-stat"
+              }
+            >
+              citations {Math.round(message.citationReport.precision_citations * 100)} %
+              justes
+              {message.citationReport.couverture_citations != null && (
+                <>
+                  {" · "}
+                  {Math.round(message.citationReport.couverture_citations * 100)} % des
+                  faits cités
+                </>
+              )}
+            </span>
           )}
         </div>
       )}

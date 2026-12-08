@@ -225,6 +225,11 @@ class QueryResponse(BaseModel):
     intent_detected: Optional[IntentType] = None
     action_plan: list[str] = Field(default_factory=list)
     latency_ms: Optional[float] = None
+    #: Audit des citations (action G02) : précision, couverture, répartition
+    #: par degré de vérification, et les écarts constatés. Distinct de
+    #: `citations`, qui porte les sources à afficher : celui-ci dit ce qu'elles
+    #: valent, assertion par assertion.
+    citation_report: Optional[dict] = None
     model_used: Optional[str] = None
     session_id: Optional[str] = None
 

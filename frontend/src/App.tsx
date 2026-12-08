@@ -255,6 +255,11 @@ export function App() {
         (event) => {
           if (event.type === "stage") {
             patch({ stage: event.label });
+          } else if (event.type === "answer_status") {
+            // Le serveur annonce que le texte qui suit est provisoire
+            // (action G07). L'interface le marque, au lieu d'afficher les
+            // tokens comme un résultat contrôlé.
+            patch({ verified: false });
           } else if (event.type === "token") {
             buffer += event.v;
             patch({ content: buffer, stage: undefined });
@@ -262,6 +267,14 @@ export function App() {
             patch({
               content: event.answer || buffer,
               streaming: false,
+              // `verified` n'est vrai que si les nœuds de contrôle ont
+              // tourné. Un `done` sans le champ vient d'un serveur antérieur
+              // à G07 : on ne lui prête pas une vérification qu'il n'atteste
+              // pas.
+              verified: event.verified === true,
+              verificationError: event.verification_error ?? null,
+              ttftMs: event.time_to_first_token_ms ?? null,
+              citationReport: event.citation_report ?? null,
               citations: event.citations,
               webSources: event.web_sources ?? [],
               graphEvidence: event.graph_evidence ?? [],
@@ -273,7 +286,16 @@ export function App() {
             });
             if (event.citations.length > 0) setPanelMode("citation");
           } else if (event.type === "error") {
-            patch({ streaming: false, error: event.message });
+            // Le texte déjà reçu est conservé et marqué partiel : aucun
+            // `done` ne suivra, donc il restera non vérifié. L'effacer
+            // perdrait un fragment parfois utile ; le présenter comme une
+            // réponse serait mentir.
+            patch({
+              streaming: false,
+              error: event.message,
+              verified: false,
+              partial: event.texte_partiel ?? buffer.length > 0,
+            });
           }
         },
         controller.signal,

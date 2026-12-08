@@ -8,6 +8,7 @@ import { authHeaders, getToken, handleUnauthorized } from "./auth";
 import type {
   AccountView,
   ActiveModels,
+  CitationReport,
   Citation,
   CorpusDocument,
   DatasetUploadResult,
@@ -193,6 +194,19 @@ export type StreamEvent =
     }
   | { type: "token"; v: string }
   | {
+      /** Le texte qui suit est provisoire (action G07).
+       *
+       *  Les tokens diffuses n'ont traverse ni la verification des citations,
+       *  ni le controle des localisateurs, ni le calcul de confiance. Sans cet
+       *  evenement, rien dans le flux ne distinguait le texte en cours du
+       *  resultat controle, et l'interface affichait les deux de la meme
+       *  facon. */
+      type: "answer_status";
+      status: "en_cours";
+      verified: false;
+      label: string;
+    }
+  | {
       type: "done";
       answer: string;
       citations: Citation[];
@@ -205,8 +219,23 @@ export type StreamEvent =
       intent?: string;
       model_used: string | null;
       latency_ms: number;
+      /** Vrai seulement si les noeuds VERIFIER et ADAPTER ont tourne. */
+      verified?: boolean;
+      verification_error?: string | null;
+      /** Separe de `latency_ms` : a deux tokens par seconde, un premier token
+       *  a 12 s pour une reponse a 280 s ne decrit pas la meme experience
+       *  qu'un premier token a 200 s. */
+      time_to_first_token_ms?: number | null;
+      citation_report?: CitationReport | null;
     }
-  | { type: "error"; message: string };
+  | {
+      type: "error";
+      message: string;
+      /** Le client a du texte sous les yeux et aucun `done` ne suivra. */
+      tokens_delivres?: number;
+      texte_partiel?: boolean;
+      verified?: false;
+    };
 
 /**
  * Consomme le flux SSE de /query/stream.

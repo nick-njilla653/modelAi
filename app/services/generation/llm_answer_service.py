@@ -238,6 +238,35 @@ class LLMAnswerService:
             raw_answer, retrieved_chunks, index_pages
         )
 
+        # Audit assertion par assertion (action G02). Distinct de l'extraction
+        # ci-dessus, qui résout les citations à afficher : celui-ci dit, pour
+        # chaque affirmation, si la référence qui la suit tient — et à quel
+        # degré. Deux manques qu'il comble : le numéro d'article cité n'était
+        # pas vérifié, et aucune citation n'était rattachée à son assertion.
+        citation_report = self._audit_citations(raw_answer, retrieved_chunks, index_pages)
+
+        # Un article cité qui ne figure pas dans le passage est une référence
+        # fausse sur un document juste — plus trompeuse qu'une référence
+        # introuvable, puisqu'elle paraît vérifiable.
+        localisateurs_faux = [
+            check
+            for check in citation_report["_checks"]
+            if check.observed_article is not None or check.observed_page is not None
+        ]
+        if localisateurs_faux:
+            if SafetyFlag.UNSUPPORTED_CLAIMS not in safety_flags:
+                safety_flags.append(SafetyFlag.UNSUPPORTED_CLAIMS)
+            warnings.append(
+                "Localisateurs cités en désaccord avec les passages : "
+                + " ; ".join(
+                    (check.mismatch or check.raw_reference) for check in localisateurs_faux[:3]
+                )
+            )
+            logger.warning(
+                "citation_localisateur_faux",
+                ecarts=[check.mismatch for check in localisateurs_faux[:5]],
+            )
+
         # Avertissement si aucune affirmation n'est appuyée
         if not citations and retrieved_chunks:
             safety_flags.append(SafetyFlag.UNSUPPORTED_CLAIMS)
@@ -273,6 +302,11 @@ class LLMAnswerService:
             language_detected=language,
             latency_ms=round(latency_ms, 2),
             model_used=self.settings.llm_model,
+            # Les vérifications elles-mêmes ne partent pas dans la réponse :
+            # ce sont des objets internes, et le résumé suffit à l'appelant.
+            citation_report={
+                k: v for k, v in citation_report.items() if not k.startswith("_")
+            },
         )
 
     async def generate_stream(
@@ -536,6 +570,43 @@ class LLMAnswerService:
                 citations.append(self._chunk_to_citation(chunk))
 
         return citations, unresolved
+
+    def _audit_citations(
+        self,
+        answer: str,
+        retrieved_chunks: list[RetrievedChunk],
+        index_pages: Optional[dict[str, set[int]]] = None,
+    ) -> dict[str, Any]:
+        """
+        Audite les citations assertion par assertion (action G02).
+
+        Rend le résumé publiable — précision, couverture, répartition par degré
+        — et, sous la clé privée `_checks`, les vérifications elles-mêmes, dont
+        l'appelant a besoin pour composer ses avertissements. La clé commence
+        par un tiret bas pour qu'elle ne parte pas dans la réponse de l'API :
+        les objets qu'elle contient ne sont pas sérialisables tels quels.
+        """
+        from app.services.generation.citation_audit import (
+            CitedPassage,
+            audit_answer,
+            summarize,
+        )
+
+        passages = [
+            CitedPassage(
+                chunk_id=chunk.chunk_id,
+                source=chunk.source,
+                content=chunk.content,
+                page=chunk.page,
+                article_ref=(chunk.metadata or {}).get("article_ref"),
+            )
+            for chunk in retrieved_chunks
+        ]
+        audits = audit_answer(answer, passages, index_pages)
+        report = summarize(audits)
+        report["assertions_detail"] = [a.as_dict() for a in audits[:20]]
+        report["_checks"] = [c for a in audits for c in a.citations]
+        return report
 
     def _chunk_to_citation(self, chunk: RetrievedChunk) -> Citation:
         """Convertit un chunk récupéré en citation vérifiable."""

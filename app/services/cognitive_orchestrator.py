@@ -380,9 +380,27 @@ class CognitiveOrchestrator:
           {"type": "meta",  ...}   après le retrieval : intention, plan d'action,
                                    nombre d'extraits, identifiant de session ;
           {"type": "token", "v": …} chaque fragment de texte produit ;
+          {"type": "answer_status", ...}  le texte qui suit est provisoire ;
           {"type": "done",  ...}   citations résolues, drapeaux, avertissements,
-                                   latence ;
+                                   latence, TTFT, audit des citations ;
           {"type": "error", ...}   en cas d'échec, à la place de "done".
+
+        Contrat d'honnêteté (action G07). Le flux distingue le **texte en
+        cours** du **résultat contrôlé** :
+
+          - un `answer_status` porte `verified: false` avant le premier token.
+            Les mots diffusés n'ont traversé ni la vérification des citations,
+            ni le contrôle des localisateurs, ni le calcul de confiance ;
+          - `done` porte `verified: true` seulement si les nœuds VÉRIFIER et
+            ADAPTER ont effectivement tourné. S'ils ont échoué, il porte
+            `verified: false` et `verification_error` : un résultat non
+            vérifié présenté comme vérifié est pire qu'une erreur franche ;
+          - `error` porte `tokens_delivres` et `texte_partiel`. Le client a du
+            texte sous les yeux, aucun `done` ne suivra, et sans ce compte il
+            ne peut pas savoir s'il doit l'effacer ou le garder comme fragment ;
+          - `time_to_first_token_ms` et `latency_ms` sont deux champs. À deux
+            tokens par seconde, un premier token à 12 s pour une réponse à
+            280 s ne décrit pas la même expérience qu'un premier token à 200 s.
 
         Les citations ne peuvent être résolues qu'une fois le texte complet : ce
         sont les références réellement écrites qui déterminent les sources.
@@ -492,6 +510,13 @@ class CognitiveOrchestrator:
                 "safety_flags": [f.value for f in (state.response.safety_flags if state.response else [])],
                 "warnings": state.response.warnings if state.response else [],
                 "model_used": state.response.model_used if state.response else None,
+                # Réponse déterministe, sans appel au modèle : il n'y a rien à
+                # vérifier, et le résultat est contrôlé par construction. Le
+                # champ est présent pour que le contrat soit le même sur tous
+                # les chemins — un client n'a pas à deviner son absence.
+                "verified": True,
+                "verification_error": None,
+                "time_to_first_token_ms": state.probe.time_to_first_token_ms(),
                 "latency_ms": round((time.perf_counter() - state.start_time) * 1000, 2),
             }
             return
@@ -513,6 +538,11 @@ class CognitiveOrchestrator:
                 "safety_flags": [f.value for f in insufficient.safety_flags],
                 "warnings": insufficient.warnings,
                 "model_used": insufficient.model_used,
+                # Abstention faute de passages : réponse construite, non
+                # générée. Rien à vérifier non plus.
+                "verified": True,
+                "verification_error": None,
+                "time_to_first_token_ms": state.probe.time_to_first_token_ms(),
                 "latency_ms": round((time.perf_counter() - state.start_time) * 1000, 2),
             }
             return
@@ -522,6 +552,19 @@ class CognitiveOrchestrator:
         combined_context = self._combine_context(state)
 
         yield {"type": "stage", "stage": "generating", "label": "Rédaction de la réponse"}
+
+        # Le texte qui suit est provisoire, et le dit (action G07). Les tokens
+        # diffusés n'ont traversé ni la vérification des citations, ni le
+        # contrôle des localisateurs, ni le calcul de confiance : ce sont les
+        # mots du modèle, pas un résultat contrôlé. Sans cet événement, rien
+        # dans le flux ne distinguait les deux, et un client pouvait afficher
+        # le texte en cours comme s'il était vérifié.
+        yield {
+            "type": "answer_status",
+            "status": "en_cours",
+            "verified": False,
+            "label": "Texte en cours de rédaction, non encore vérifié",
+        }
 
         pieces: list[str] = []
         generation_started = state.probe.elapsed_ms
@@ -546,7 +589,17 @@ class CognitiveOrchestrator:
                 generation_error=f"{type(exc).__name__}: {exc}",
                 generation_tokens_avant_echec=len(pieces),
             )
-            yield {"type": "error", "message": f"Erreur de génération : {exc}"}
+            # L'erreur dit combien de texte a déjà été livré (action G07) : le
+            # client en a sous les yeux, et sans ce compte il ne peut pas
+            # savoir s'il doit l'effacer ou le conserver comme fragment. Aucun
+            # `done` ne suivra, donc ce texte restera non vérifié à jamais.
+            yield {
+                "type": "error",
+                "message": f"Erreur de génération : {exc}",
+                "tokens_delivres": len(pieces),
+                "texte_partiel": bool(pieces),
+                "verified": False,
+            }
             return
 
         # La génération diffusée ne peut pas être enveloppée dans
@@ -606,13 +659,29 @@ class CognitiveOrchestrator:
                 state = await self._verifier(state)
             with state.probe.stage("adapter"):
                 state = await self._adapter(state)
+            verification_error = None
         except Exception as exc:
+            # La vérification a échoué : le résultat qui suit n'est pas
+            # contrôlé, et le `done` doit le dire (action G07). Il était émis
+            # tel quel, avec ses citations et sa confiance, comme si les deux
+            # nœuds avaient tourné — un résultat non vérifié présenté comme
+            # vérifié est pire qu'une erreur franche.
             logger.warning("orchestrator_stream_postprocess_failed", error=str(exc))
+            verification_error = f"{type(exc).__name__}: {exc}"
 
         response = state.response
         yield {
             "type": "done",
             "answer": answer,
+            # Le résultat n'est déclaré vérifié que si les deux nœuds de
+            # contrôle ont effectivement tourné.
+            "verified": verification_error is None,
+            "verification_error": verification_error,
+            # TTFT et durée totale sont publiés séparément (action G07) :
+            # confondus, ils cachent l'essentiel du ressenti. À deux tokens
+            # par seconde, un premier token à 12 s et une réponse à 280 s ne
+            # décrivent pas la même expérience qu'un premier token à 200 s.
+            "time_to_first_token_ms": state.probe.time_to_first_token_ms(),
             "citations": [c.model_dump(mode="json") for c in response.citations],
             "web_sources": [w.model_dump(mode="json") for w in response.web_sources],
             "graph_evidence": [g.model_dump(mode="json") for g in response.graph_evidence],
@@ -623,6 +692,11 @@ class CognitiveOrchestrator:
             "intent": state.intent.value,
             "model_used": response.model_used,
             "latency_ms": latency_ms,
+            # Audit des citations (action G02) : précision, couverture et degré
+            # de vérification de chaque référence. L'interface en dispose au
+            # même titre que la réponse non diffusée — les deux chemins
+            # publiaient jusqu'ici des informations différentes.
+            "citation_report": response.citation_report,
         }
 
         logger.info(

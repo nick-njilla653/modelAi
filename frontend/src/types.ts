@@ -189,6 +189,24 @@ export interface ChatMessage {
   modelUsed?: string | null;
   /** Message d'erreur à afficher à la place de la réponse. */
   error?: string;
+  /**
+   * Le résultat affiché a-t-il traversé la vérification (action G07) ?
+   *
+   * `undefined` avant toute réponse, `false` pendant la diffusion et après
+   * une erreur, `true` seulement quand le `done` l'atteste. L'interface ne
+   * doit pas présenter comme vérifié un texte qui ne l'est pas : les tokens
+   * diffusés n'ont traversé ni la vérification des citations, ni le contrôle
+   * des localisateurs, ni le calcul de confiance.
+   */
+  verified?: boolean;
+  /** Motif, quand la vérification a échoué après la génération. */
+  verificationError?: string | null;
+  /** Temps jusqu'au premier token, distinct de la durée totale. */
+  ttftMs?: number | null;
+  /** Audit des citations (action G02). */
+  citationReport?: CitationReport | null;
+  /** Texte conservé bien qu'incomplet, après une erreur en cours de flux. */
+  partial?: boolean;
 }
 
 /** Suivi d'une ingestion lancée en tâche de fond. */
@@ -248,6 +266,33 @@ export interface EvaluationReport {
 }
 
 /** Section affichée dans la zone principale. */
+/**
+ * Audit des citations d'une reponse (action G02).
+ *
+ * Deux taux, publies ensemble. La precision porte sur les citations produites,
+ * la couverture sur les assertions qui avancent un fait : publier la premiere
+ * seule recompenserait la prudence, un systeme qui ne cite qu'une fois
+ * surement affichant 100 %.
+ *
+ * « soutenu » est un recoupement lexical entre l'assertion et le passage cite,
+ * non une implication logique. Le nom le dit, pour qu'il ne soit pas lu comme
+ * une garantie.
+ */
+export interface CitationReport {
+  assertions: number;
+  assertions_factuelles: number;
+  assertions_ancrees: number;
+  citations: number;
+  citations_qui_tiennent: number;
+  citations_soutenues: number;
+  precision_citations: number | null;
+  couverture_citations: number | null;
+  part_soutenue: number | null;
+  par_degre: Record<string, number>;
+  ecarts: string[];
+  lecture: string;
+}
+
 export type AppView = "chat" | "corpus" | "evaluation" | "health" | "finetuning";
 
 /** ── Fine-tuning ──────────────────────────────────────────────────────── */

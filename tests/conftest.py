@@ -18,7 +18,12 @@ os.environ.setdefault("LLM_PROVIDER", "ollama")
 os.environ.setdefault("EMBEDDING_PROVIDER", "ollama")
 os.environ.setdefault("LOG_FORMAT", "text")
 os.environ.setdefault("LOG_LEVEL", "WARNING")
-os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://govai:govai_secret@localhost:5432/govai2_test")
+os.environ.setdefault(
+    "DATABASE_URL",
+    # Place-tenant : aucun test unitaire n'ouvre cette connexion, et y écrire
+    # un mot de passe réel le verserait au dépôt (action O01).
+    "postgresql+asyncpg://govai:place-tenant-de-test@localhost:5432/govai2_test",
+)
 
 
 # ── Fixtures de base ──────────────────────────────────────────────────────────

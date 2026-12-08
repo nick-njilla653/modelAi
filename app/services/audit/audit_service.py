@@ -71,8 +71,12 @@ class AuditService:
         else:
             logger.info("audit_query", **event)
 
-        # Sprint 2 : persistance PostgreSQL
-        # await self._persist_to_db(event)
+        await self._persist(
+            event_type=AuditEventType.QUERY.value,
+            session_id=session_id,
+            payload=event,
+            flagged=bool(safety_flags),
+        )
 
     async def log_ingestion(
         self,
@@ -128,6 +132,65 @@ class AuditService:
             **(metadata or {}),
         }
         logger.warning("audit_security_event", **event)
+        # Un événement de sécurité est marqué : `is_flagged` est indexé, et
+        # c'est ce qui rend une revue possible sans parcourir la table.
+        await self._persist(
+            event_type=AuditEventType.SECURITY_FLAG.value,
+            session_id=session_id,
+            payload=event,
+            flagged=True,
+        )
+
+    async def _persist(
+        self,
+        event_type: str,
+        session_id: Optional[str],
+        payload: dict[str, Any],
+        flagged: bool = False,
+    ) -> None:
+        """
+        Écrit l'événement dans `audit_events` (action O01).
+
+        La table, le modèle et cette classe existaient depuis le Sprint 1, et
+        la docstring annonçait « Implémente la contrainte C10 (traçabilité) ».
+        L'appel était **commenté** — « # Sprint 2 : persistance PostgreSQL » —
+        et la table n'a jamais reçu une ligne : `select count(*)` rendait 0
+        après des mois d'usage. La traçabilité n'existait qu'en journal de
+        sortie standard, perdu au redémarrage du conteneur.
+
+        **Journalisation minimale.** Ce qui est écrit : le type d'événement,
+        la conversation, l'horodatage, et une charge utile où la question
+        figure par son empreinte tronquée et sa longueur — jamais son texte.
+        Un journal d'audit qui conserverait les questions des usagers serait
+        lui-même un risque : il rassemblerait au même endroit ce que chacun a
+        demandé à l'administration.
+
+        Un échec d'écriture ne fait pas échouer la requête. C'est un choix :
+        refuser de répondre parce que l'audit est indisponible rendrait le
+        service tributaire de sa propre journalisation. L'échec est en
+        revanche journalisé en erreur, pour qu'une perte de traçabilité se
+        voie au lieu de passer.
+        """
+        try:
+            from app.models.db_models import AuditEvent
+            from app.storage.postgres_client import get_db_session
+
+            async with get_db_session() as session:
+                session.add(
+                    AuditEvent(
+                        event_type=event_type,
+                        session_id=session_id,
+                        user_id=payload.get("user_id"),
+                        payload_json=payload,
+                        is_flagged=flagged,
+                    )
+                )
+        except Exception as exc:  # noqa: BLE001
+            logger.error(
+                "audit_persistance_echouee",
+                event_type=event_type,
+                error=f"{type(exc).__name__}: {exc}",
+            )
 
     async def log_evaluation(
         self,

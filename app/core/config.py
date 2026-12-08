@@ -26,7 +26,9 @@ class Settings(BaseSettings):
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     app_debug: bool = False
-    secret_key: str = "changeme-super-secret-key-at-least-32-chars"
+    # Vide par défaut (action O01) : un secret pourvu d’une valeur qui marche
+    # est un secret du dépôt, et celle-ci a été publiée.
+    secret_key: str = ""
     api_v1_prefix: str = "/api/v1"
 
     # ── PostgreSQL ────────────────────────────────────────────────────────────
@@ -34,10 +36,15 @@ class Settings(BaseSettings):
     postgres_port: int = 5432
     postgres_db: str = "govai2"
     postgres_user: str = "govai"
-    postgres_password: str = "govai_secret"
-    database_url: str = (
-        "postgresql+asyncpg://govai:govai_secret@localhost:5432/govai2"
-    )
+    # Aucun secret par défaut (action O01). Ces champs valaient un mot de passe
+    # fonctionnel, écrit dans le code : même une fois le fichier compose
+    # assaini, l'application y retombait dès que la variable d'environnement
+    # manquait. Un secret avec un défaut qui marche est un secret du dépôt.
+    #
+    # Vides, la connexion échoue au démarrage avec un message clair, ce qui
+    # est préférable à une pile qui tourne sur un mot de passe public.
+    postgres_password: str = ""
+    database_url: str = ""
 
     # ── Milvus ────────────────────────────────────────────────────────────────
     milvus_host: str = "localhost"
@@ -58,7 +65,7 @@ class Settings(BaseSettings):
     # ── Neo4j (Sprint 2) ──────────────────────────────────────────────────────
     neo4j_uri: str = "bolt://localhost:7687"
     neo4j_user: str = "neo4j"
-    neo4j_password: str = "neo4j_secret"
+    neo4j_password: str = ""
     neo4j_database: str = "govai"
 
     # ── LLM ──────────────────────────────────────────────────────────────────
@@ -119,7 +126,9 @@ class Settings(BaseSettings):
     force_ocr: bool = False
 
     # ── Sécurité ──────────────────────────────────────────────────────────────
-    jwt_secret_key: str = "changeme-jwt-secret"
+    # Vide par défaut : `app.core.security._require_secret` refuse de signer
+    # sans clé suffisante, plutôt que de produire des jetons forgeables.
+    jwt_secret_key: str = ""
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 1440
     rate_limit_per_minute: int = 60

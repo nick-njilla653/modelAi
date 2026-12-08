@@ -405,7 +405,7 @@ docker restart govai2-api
 docker exec -it govai2-postgres psql -U govai -d govai2
 
 # Neo4j Browser
-# Ouvrir http://localhost:7474 — login : neo4j / neo4j_secret
+# Ouvrir http://localhost:7474 — login : neo4j / le NEO4J_PASSWORD de votre .env
 
 # Elasticsearch
 curl http://localhost:9200/_cat/indices?v

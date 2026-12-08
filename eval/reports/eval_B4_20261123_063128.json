@@ -1,0 +1,326 @@
+{
+  "baseline_id": "B4",
+  "baseline_description": "Système complet : recherche B3, routage, graphe de connaissances, génération",
+  "mode": "end_to_end",
+  "timestamp": "2026-11-23T06:31:28.403272+00:00",
+  "dataset": "eval/datasets/qa_controle_L1.json",
+  "num_queries": 1,
+  "retrieval": {
+    "precision_at_k": {
+      "1": 1.0,
+      "3": 0.3333,
+      "5": 0.2,
+      "10": 0.1
+    },
+    "recall_at_k": {
+      "1": 1.0,
+      "3": 1.0,
+      "5": 1.0,
+      "10": 1.0
+    },
+    "mrr": 1.0,
+    "ndcg_at_k": {
+      "1": 1.0,
+      "3": 1.0,
+      "5": 1.0,
+      "10": 1.0
+    },
+    "hit_rate_at_k": {
+      "1": 1.0,
+      "3": 1.0,
+      "5": 1.0,
+      "10": 1.0
+    },
+    "reranker_gain": 0.0,
+    "num_queries": 1,
+    "avg_retrieved": 5.0
+  },
+  "generation": {
+    "proxies_lexicaux": {
+      "context_bigram_overlap": {
+        "macro": {
+          "value": 0.8,
+          "numerator": 0.8,
+          "denominator": 1,
+          "unit": "réponse"
+        },
+        "micro": {
+          "value": 0.8,
+          "numerator": 4,
+          "denominator": 5,
+          "unit": "phrases de la réponse"
+        },
+        "observations": 1
+      },
+      "citation_source_match": {
+        "macro": {
+          "value": 1.0,
+          "numerator": 1,
+          "denominator": 1,
+          "unit": "réponse"
+        },
+        "micro": {
+          "value": 1.0,
+          "numerator": 4,
+          "denominator": 4,
+          "unit": "citations examinées"
+        },
+        "observations": 1
+      },
+      "keyword_recall": {
+        "macro": {
+          "value": 1.0,
+          "numerator": 1,
+          "denominator": 1,
+          "unit": "réponse"
+        },
+        "micro": {
+          "value": 1.0,
+          "numerator": 3,
+          "denominator": 3,
+          "unit": "mots-clés attendus"
+        },
+        "observations": 1
+      },
+      "avertissement": "Indicateurs lexicaux calculés sans juge ni annotation. Ils ne mesurent ni l'ancrage propositionnel ni l'exactitude juridique, et ne doivent pas être publiés comme tels (action G01)."
+    },
+    "grandeurs_annotees": {
+      "groundedness": {
+        "macro": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "unit": "réponse",
+          "na": true,
+          "na_reason": "aucune des 1 observations n'est mesurable"
+        },
+        "micro": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "unit": "assertions vérifiables",
+          "na": true,
+          "na_reason": "aucune des 1 observations n'est mesurable"
+        },
+        "observations": 1
+      },
+      "exactitude": {
+        "macro": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "unit": "réponse",
+          "na": true,
+          "na_reason": "aucune des 1 observations n'est mesurable"
+        },
+        "micro": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "unit": "assertions évaluées",
+          "na": true,
+          "na_reason": "aucune des 1 observations n'est mesurable"
+        },
+        "observations": 1
+      },
+      "completude": {
+        "macro": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "unit": "réponse",
+          "na": true,
+          "na_reason": "aucune des 1 observations n'est mesurable"
+        },
+        "micro": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "unit": "éléments attendus",
+          "na": true,
+          "na_reason": "aucune des 1 observations n'est mesurable"
+        },
+        "observations": 1
+      },
+      "couverture_citations": {
+        "macro": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "unit": "réponse",
+          "na": true,
+          "na_reason": "aucune des 1 observations n'est mesurable"
+        },
+        "micro": {
+          "value": null,
+          "numerator": 0,
+          "denominator": 0,
+          "unit": "assertions nécessitant une preuve",
+          "na": true,
+          "na_reason": "aucune des 1 observations n'est mesurable"
+        },
+        "observations": 1
+      },
+      "note": "NA en l'absence d'annotation propositionnelle. Le soutien du contexte n'est pas l'exactitude juridique : une réponse ancrée dans un article abrogé est soutenue et fausse."
+    },
+    "symetrie_bilingue": {
+      "isb_sur_recouvrement": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0,
+        "unit": "rapport min/max",
+        "na": true,
+        "na_reason": "aucune mesure disponible pour la condition EN"
+      },
+      "isb_sur_groundedness": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0,
+        "unit": "rapport min/max",
+        "na": true,
+        "na_reason": "aucune mesure disponible pour la condition FR"
+      },
+      "note": "L'ISB mesure l'équité entre langues, jamais la qualité : deux conditions également mauvaises donnent 1. À publier avec la qualité absolue par condition."
+    },
+    "volumetrie": {
+      "citations_par_reponse": 4.0,
+      "caracteres_par_reponse": 935.0,
+      "reponses": 1,
+      "reponses_mesurables": 1
+    },
+    "issues": {
+      "total": 1,
+      "counts": {
+        "echec_technique": 0,
+        "refus_justifie": 0,
+        "abstention_faute_de_passages": 0,
+        "abstention_confiance_insuffisante": 0,
+        "repondu_sans_citation": 0,
+        "repondu_avec_citations": 1
+      },
+      "labels": {
+        "echec_technique": "panne technique (hors comportement du système)",
+        "refus_justifie": "refus justifié (injection ou hors domaine)",
+        "abstention_faute_de_passages": "abstention : aucun passage récupéré",
+        "abstention_confiance_insuffisante": "abstention : confiance insuffisante",
+        "repondu_sans_citation": "réponse rédigée sans citation vérifiable",
+        "repondu_avec_citations": "réponse rédigée et citée"
+      },
+      "taux_echec_technique": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "unit": "requêtes"
+      },
+      "taux_refus_justifie": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "unit": "requêtes"
+      },
+      "taux_abstention": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "unit": "requêtes"
+      },
+      "couverture": {
+        "value": 1.0,
+        "numerator": 1,
+        "denominator": 1,
+        "unit": "requêtes"
+      },
+      "part_reponses_sans_citation": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 1,
+        "unit": "réponses délivrées"
+      },
+      "note": "Catégories disjointes (action G03). Aucun « taux de refus » global n'est publié : il mêlerait pannes techniques, lacunes du corpus et réponses non citées, qui appellent des décisions opposées."
+    },
+    "meets_constraints": {
+      "citation_precision_ge_95pct": null,
+      "groundedness_ge_95pct": null,
+      "isb_ge_85pct": null
+    }
+  },
+  "system": {
+    "error_rate": 0.0,
+    "end_to_end": {
+      "p50_ms": 1190499.9,
+      "p75_ms": 1190499.9,
+      "p95_ms": 1190499.9,
+      "p99_ms": 1190499.9,
+      "mean_ms": 1190499.9,
+      "min_ms": 1190499.9,
+      "max_ms": 1190499.9,
+      "count": 1,
+      "meets_constraints": {
+        "p50_le_5s": false,
+        "p95_le_15s": false
+      }
+    }
+  },
+  "constraints_met": {
+    "citation_precision_ge_95pct": null,
+    "groundedness_ge_95pct": null,
+    "isb_ge_85pct": null,
+    "p50_le_5s": false,
+    "p95_le_15s": false,
+    "error_rate_le_1pct": true
+  },
+  "per_query": [
+    {
+      "id": "fr01",
+      "language": "fr",
+      "query": "Qu'est-ce qu'un crime ou délit flagrant ?",
+      "relevant_articles": [
+        "Article 103"
+      ],
+      "gold_answer_keywords": [
+        "se commet actuellement",
+        "vient de se commettre",
+        "clameur publique"
+      ],
+      "first_relevant_rank": 1,
+      "retrieved_articles": [
+        "Article 103",
+        "Article 174",
+        "Article 118",
+        "Article 111",
+        "Article 104"
+      ],
+      "answer": "Un crime ou délit flagrant est défini comme suit :\n\n1. Il se commet actuellement ou vient de se commettre [Source: Code de Procédure Pénale (Loi n° 2005/007), Article 103, p. 43].\n\n2. Il y a aussi flagrance lorsque la personne est poursuivie par la clameur publique [Source: Code de Procédure Pénale (Loi n° 2005/007), Article 103, p. 43].\n\n3. Dans un temps très voisin de la commission de l'infraction, le suspect est trouvé en possession d'un objet ou présente une trace ou indice laissant penser qu'il a participé à la commission du crime ou du délit [Source: Code de Procédure Pénale (Loi n° 2005/007), Article 103, p. 43].\n\n4. Il y a également flagrance lorsqu'une personne requiert le Procureur de la République ou un officier de police judiciaire de constater un crime ou un délit commis dans une maison qu'elle occupe ou dont elle assure la surveillance [Source: Code de Procédure Pénale (Loi n° 2005/007), Article 103, p. 43].",
+      "cited_articles": [
+        "Article 103",
+        "Article 104"
+      ],
+      "keyword_recall": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "unit": "mots-clés attendus"
+      },
+      "context_bigram_overlap": {
+        "value": 0.8,
+        "numerator": 4,
+        "denominator": 5,
+        "unit": "phrases de la réponse"
+      },
+      "citation_source_match": {
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "unit": "citations examinées"
+      },
+      "outcome": "repondu_avec_citations",
+      "outcome_label": "réponse rédigée et citée",
+      "action_plan": [
+        "HYBRID_RAG"
+      ],
+      "graph_evidence": 0,
+      "safety_flags": [],
+      "latency_ms": 1190499.9
+    }
+  ]
+}

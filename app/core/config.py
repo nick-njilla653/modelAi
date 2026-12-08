@@ -26,7 +26,9 @@ class Settings(BaseSettings):
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     app_debug: bool = False
-    secret_key: str = "changeme-super-secret-key-at-least-32-chars"
+    # Vide par défaut (action O01) : un secret pourvu d’une valeur qui marche
+    # est un secret du dépôt, et celle-ci a été publiée.
+    secret_key: str = ""
     api_v1_prefix: str = "/api/v1"
 
     # ── PostgreSQL ────────────────────────────────────────────────────────────
@@ -34,10 +36,15 @@ class Settings(BaseSettings):
     postgres_port: int = 5432
     postgres_db: str = "govai2"
     postgres_user: str = "govai"
-    postgres_password: str = "govai_secret"
-    database_url: str = (
-        "postgresql+asyncpg://govai:govai_secret@localhost:5432/govai2"
-    )
+    # Aucun secret par défaut (action O01). Ces champs valaient un mot de passe
+    # fonctionnel, écrit dans le code : même une fois le fichier compose
+    # assaini, l'application y retombait dès que la variable d'environnement
+    # manquait. Un secret avec un défaut qui marche est un secret du dépôt.
+    #
+    # Vides, la connexion échoue au démarrage avec un message clair, ce qui
+    # est préférable à une pile qui tourne sur un mot de passe public.
+    postgres_password: str = ""
+    database_url: str = ""
 
     # ── Milvus ────────────────────────────────────────────────────────────────
     milvus_host: str = "localhost"
@@ -58,16 +65,23 @@ class Settings(BaseSettings):
     # ── Neo4j (Sprint 2) ──────────────────────────────────────────────────────
     neo4j_uri: str = "bolt://localhost:7687"
     neo4j_user: str = "neo4j"
-    neo4j_password: str = "neo4j_secret"
+    neo4j_password: str = ""
     neo4j_database: str = "govai"
 
     # ── LLM ──────────────────────────────────────────────────────────────────
     llm_provider: Literal["ollama", "openai-compatible"] = "ollama"
     llm_base_url: str = "http://localhost:11434"
-    llm_model: str = "llama3.2:latest"
+    llm_model: str = "qwen2.5:7b-instruct"
     llm_temperature: float = 0.1
-    llm_max_tokens: int = 512
-    llm_timeout: int = 300
+    llm_max_tokens: int = 2048
+    # Fenêtre de contexte explicite : doit couvrir prompt système + extraits + réponse.
+    # La valeur par défaut d'Ollama tronque silencieusement le prompt.
+    llm_num_ctx: int = 8192
+    llm_repeat_penalty: float = 1.1
+    # Doit couvrir llm_max_tokens au débit réel du modèle : un 7B sur CPU/GPU
+    # partiel tourne à ~2 tok/s, soit ~1000 s pour 2048 tokens. Un timeout plus
+    # court rend llm_max_tokens inatteignable et fait échouer la requête.
+    llm_timeout: int = 1200
     llm_stream: bool = True
 
     # ── Embedding ─────────────────────────────────────────────────────────────
@@ -112,7 +126,9 @@ class Settings(BaseSettings):
     force_ocr: bool = False
 
     # ── Sécurité ──────────────────────────────────────────────────────────────
-    jwt_secret_key: str = "changeme-jwt-secret"
+    # Vide par défaut : `app.core.security._require_secret` refuse de signer
+    # sans clé suffisante, plutôt que de produire des jetons forgeables.
+    jwt_secret_key: str = ""
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 1440
     rate_limit_per_minute: int = 60
@@ -122,14 +138,38 @@ class Settings(BaseSettings):
     session_history_max_turns: int = 5
 
     # ── Web Search Fallback (Sprint 3) ────────────────────────────────────────
-    web_search_enabled: bool = False   # opt-in (souveraineté numérique)
-    web_search_max_results: int = 3
-    web_search_region: str = "fr-FR"
+    # Activée : la recherche est restreinte à une liste blanche de sources
+    # officielles camerounaises (app/services/websearch/official_sources.py),
+    # ce qui lève l'objection de souveraineté qui justifiait l'opt-in.
+    web_search_enabled: bool = True
+    web_search_max_results: int = 5
+    # La région n'est plus configurable : « fr-FR » désigne la France et
+    # détournait la recherche vers ses administrations. Le service impose la
+    # région mondiale, seule à laisser remonter les domaines camerounais.
 
     # ── Évaluation ───────────────────────────────────────────────────────────
     eval_dataset_path: str = "./eval/datasets/qa_bilingual_annotated.json"
     eval_reports_path: str = "./eval/reports"
     eval_top_k_values: str = "1,3,5,10"
+
+    # ── Banc de mesure (lot L0 : F02 et F04) ──────────────────────────────────
+    # Désactivé par défaut : l'instrumentation fine coûte un fil
+    # d'échantillonnage par requête et une écriture de trace, acceptables sur un
+    # banc, pas en service courant. Le profil `docker-compose.bench.yml` les
+    # active.
+    #
+    # F02 — relevé des ressources pendant la requête.
+    bench_resource_sampling: bool = False
+    bench_sample_interval_ms: int = 250
+    # F04 — écriture d'une trace recalculable par requête.
+    bench_trace_enabled: bool = False
+    bench_trace_path: str = "./storage/traces"
+    #: Nombre de caractères de contexte conservés par passage dans la trace.
+    #: Zéro conserve le passage entier — nécessaire pour recalculer un score de
+    #: groundedness hors ligne, coûteux en espace.
+    bench_trace_context_chars: int = 0
+    #: Étiquette de la campagne, reportée dans chaque trace pour les regrouper.
+    bench_run_label: str = ""
 
     # ── Logging ───────────────────────────────────────────────────────────────
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
@@ -169,6 +209,7 @@ class Settings(BaseSettings):
             self.documents_path,
             self.ocr_cache_path,
             self.model_cache_path,
+            self.bench_trace_path,
         ]:
             Path(path_str).mkdir(parents=True, exist_ok=True)
         Path("./logs").mkdir(parents=True, exist_ok=True)

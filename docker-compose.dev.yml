@@ -1,0 +1,47 @@
+# GOV-AI 2.0 — ports d'inspection, développement seulement.
+#
+# Registre d'actions : **O01** (préparer un déploiement institutionnel).
+#
+# Le fichier de base ne publie que le port de l'API. Les services internes se
+# joignent entre eux par le réseau Docker et n'ont besoin d'aucune
+# publication : ils en exposaient dix à eux tous, sur 0.0.0.0, et sans
+# authentification pour la plupart — toute machine du réseau pouvait lire les
+# index, le graphe et la base.
+#
+# Cette surcouche les rend joignables depuis la machine hôte **et depuis elle
+# seule** (`127.0.0.1`), pour inspecter un index ou ouvrir la console Neo4j
+# pendant le développement :
+#
+#     docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+#
+# Elle ne doit jamais être employée en déploiement institutionnel. Le contrôle
+# de configuration (`scripts/admin/check_deployment.py`) le signale.
+#
+# PostgreSQL n'y figure pas. Son port n'est utile à aucun client extérieur, et
+# `docker compose exec postgres psql` suffit à l'administrer. Sur cette
+# machine, Windows refuse d'ailleurs de lier 127.0.0.1:5432 — la plage est
+# réservée — ce qui a rendu l'omission évidente plutôt que théorique.
+
+services:
+  elasticsearch:
+    ports:
+      - "127.0.0.1:9200:9200"
+
+  neo4j:
+    ports:
+      - "127.0.0.1:7474:7474"   # console HTTP
+      - "127.0.0.1:7687:7687"   # Bolt
+
+  ollama:
+    ports:
+      - "127.0.0.1:11434:11434"
+
+  milvus:
+    ports:
+      - "127.0.0.1:19530:19530"
+      - "127.0.0.1:9091:9091"
+
+  minio:
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"   # console

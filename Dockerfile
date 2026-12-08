@@ -16,6 +16,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr \
     tesseract-ocr-fra \
     tesseract-ocr-eng \
+    # PDF → images (requis par pdf2image / extract_pdf_as_images)
+    poppler-utils \
+    # Lecture fichiers .doc ancienne génération (DatasetBuilder fine-tuning)
+    antiword \
     # Traitement d'images (libgl1 remplace libgl1-mesa-glx sur Debian >= Bullseye)
     libgl1 \
     libglib2.0-0 \
@@ -35,6 +39,19 @@ RUN pip install --no-cache-dir --upgrade pip && \
         torch --index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir -r requirements.txt
 
+# ── Dépendances de test (facultatives) ────────────────────────────────────────
+# L'image de service n'embarque pas pytest : les tests du projet ne pouvaient
+# donc s'exécuter ni dans le conteneur (pas de pytest) ni sur l'hôte Windows
+# (pas de structlog, pymilvus, sentence-transformers…). Construire avec
+#   docker build --build-arg INSTALL_DEV=true -t govai2-api:dev .
+# donne une image identique au service, plus de quoi exécuter la suite.
+# Par défaut l'image de production reste inchangée.
+ARG INSTALL_DEV=false
+COPY requirements-dev.txt .
+RUN if [ "$INSTALL_DEV" = "true" ]; then \
+        pip install --no-cache-dir -r requirements-dev.txt; \
+    fi
+
 # ── Code applicatif ────────────────────────────────────────────────────────────
 COPY . .
 
@@ -49,7 +66,9 @@ RUN mkdir -p \
     /app/eval/reports \
     /app/data \
     /app/metadata/chunks \
-    /app/metadata/chat_history
+    /app/metadata/chat_history \
+    /app/models/finetune_data \
+    /app/models/finetuned
 
 # ── Utilisateur non-root (sécurité) ───────────────────────────────────────────
 RUN useradd --no-create-home --shell /bin/false govai && \

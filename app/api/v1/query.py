@@ -11,12 +11,41 @@ from typing import AsyncGenerator
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
+from app.api.deps import current_usager
 from app.core.dependencies import get_orchestrator_dep, get_audit_dep
 from app.core.logging import get_logger
 from app.models.schemas import QueryRequest, QueryResponse
+from app.services.auth.session_guard import SessionNotOwned, claim_or_verify
+from app.services.auth.user_service import Account
 
 router = APIRouter(tags=["query"])
 logger = get_logger(__name__)
+
+
+async def _verifier_conversation(request: QueryRequest, account: Account) -> None:
+    """
+    Refuse d'écrire dans la conversation d'un autre compte.
+
+    L'action M01 avait posé ce contrôle sur les routes qui **lisent** une
+    conversation, et l'avait oublié sur celle qui l'écrit. Or l'orchestrateur
+    charge les derniers échanges de la conversation et les place dans le
+    prompt : poser une question avec l'identifiant d'autrui renvoyait son
+    historique dans la réponse, et y ajoutait son propre tour.
+
+    Le refus prend la forme d'un 404, comme sur les autres routes : dire
+    « interdit » confirmerait l'existence de la conversation, et un
+    identifiant suffirait à sonder ce que les autres ont demandé.
+    """
+    if not request.session_id:
+        return
+    try:
+        await claim_or_verify(
+            str(request.session_id),
+            account,
+            language=request.language.value if request.language else None,
+        )
+    except SessionNotOwned as refus:
+        raise HTTPException(status_code=404, detail=str(refus)) from None
 
 
 @router.post(
@@ -31,13 +60,22 @@ logger = get_logger(__name__)
 async def query(
     request: QueryRequest,
     http_request: Request,
+    account: Account = Depends(current_usager),
     orchestrator=Depends(get_orchestrator_dep),
     audit=Depends(get_audit_dep),
 ) -> QueryResponse:
     """
     Pipeline complet :
     PERCEVOIR → COMPRENDRE → DÉLIBÉRER → AGIR (RAG) → GÉNÉRER → VÉRIFIER → ADAPTER
+
+    L'identité vient du jeton, jamais du corps de la requête (action M01) : le
+    champ `user_id` que le client pouvait remplir à sa guise est écrasé par
+    celle du compte authentifié. C'est ce champ qui rattache la conversation à
+    son propriétaire, et le laisser au client revenait à laisser chacun
+    déclarer qui il est.
     """
+    request.user_id = account.id
+    await _verifier_conversation(request, account)
     trace_id = http_request.headers.get("X-Trace-ID", str(uuid.uuid4()))
     start = time.perf_counter()
 
@@ -74,55 +112,57 @@ async def query(
 
 @router.post(
     "/query/stream",
-    summary="Requête en streaming (token par token)",
-    description="Génère la réponse en streaming SSE. Pas de citations structurées.",
+    summary="Requête en streaming (SSE)",
+    description=(
+        "Diffuse la réponse au fil de l'eau via le cycle cognitif complet. "
+        "Émet des événements JSON typés : meta (intention, plan), token "
+        "(fragments de texte), done (citations résolues, drapeaux, latence)."
+    ),
 )
 async def query_stream(
     request: QueryRequest,
+    account: Account = Depends(current_usager),
     orchestrator=Depends(get_orchestrator_dep),
 ) -> StreamingResponse:
     """
-    Streaming token par token via Ollama.
-    Format : text/event-stream (SSE).
+    Streaming SSE passant par l'orchestrateur.
+
+    À 2 tokens par seconde, une réponse demande plusieurs minutes : le streaming
+    n'est pas un confort mais la condition d'utilisabilité de l'interface.
+    Les citations n'arrivent qu'à la fin — elles se déduisent des références
+    réellement écrites, donc du texte complet.
+
+    Comme pour `/query`, l'identité vient du jeton et écrase le `user_id` du
+    corps de la requête (action M01).
     """
-    from app.services.generation.llm_answer_service import LLMAnswerService
-    from app.services.retrieval.hybrid_retrieval_service import HybridRetrievalService
-    from app.models.domain import Language, UserProfile
+    request.user_id = account.id
+    await _verifier_conversation(request, account)
 
-    async def _token_generator() -> AsyncGenerator[str, None]:
-        import json as _json
+    import json as _json
+
+    # Séparateur d'événement SSE : deux sauts de ligne closent un message.
+    sep = "\n\n"
+
+    async def _event_generator() -> AsyncGenerator[str, None]:
         try:
-            from app.services.embedding import get_embedding_service
-            retrieval_svc = HybridRetrievalService()
-            retrieval_svc.set_embedding_service(get_embedding_service())
-            language = request.language or Language.FR
-            chunks = await retrieval_svc.retrieve(
-                query=request.query,
-                language=language,
-                top_k=request.top_k,
-            )
-
-            generation_svc = LLMAnswerService()
-            async for token in generation_svc.generate_stream(
-                query=request.query,
-                retrieved_chunks=chunks,
-                language=language,
-                profile=request.profile or UserProfile.CITIZEN,
-                session_context=request.session_context or "",
-            ):
-                # JSON-encode le token pour préserver \n et tout caractère spécial
-                yield f"data: {_json.dumps(token)}\n\n"
-
-            yield "data: [DONE]\n\n"
+            async for event in orchestrator.process_stream(request):
+                payload = _json.dumps(event, ensure_ascii=False, default=str)
+                yield f"data: {payload}{sep}"
         except Exception as exc:
-            logger.error("stream_error", error=str(exc))
-            yield f"data: [ERROR] {exc}\n\n"
+            logger.error("stream_error", error=str(exc), exc_info=True)
+            payload = _json.dumps({"type": "error", "message": str(exc)})
+            yield f"data: {payload}{sep}"
+        finally:
+            yield f"data: [DONE]{sep}"
 
     return StreamingResponse(
-        _token_generator(),
+        _event_generator(),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            # Empêche la mise en tampon par un proxy : sans cela le flux
+            # n'arrive qu'une fois la génération terminée.
             "X-Accel-Buffering": "no",
         },
     )

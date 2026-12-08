@@ -14,6 +14,15 @@ services:
       dockerfile: Dockerfile
     container_name: govai2-api
     ports:
+      # Seul port publie (action O01). Les services internes — PostgreSQL,
+      # Elasticsearch, Neo4j, Milvus, MinIO, Ollama — en publiaient dix a eux
+      # tous, sur 0.0.0.0, et sans authentification pour la plupart : toute
+      # machine du reseau pouvait lire les index et le graphe.
+      #
+      # Ils se joignent entre eux par le reseau Docker, qui n'a besoin
+      # d'aucune publication. Pour inspecter l'un d'eux en developpement :
+      #   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+      # qui les expose sur la boucle locale seulement.
       - "8000:8000"
     # En dev : surcharger la commande pour activer le hot-reload
     command: >
@@ -30,8 +39,8 @@ services:
       - POSTGRES_PORT=5432
       - POSTGRES_DB=govai2
       - POSTGRES_USER=govai
-      - POSTGRES_PASSWORD=govai_secret
-      - DATABASE_URL=postgresql+asyncpg://govai:govai_secret@postgres:5432/govai2
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?renseignez POSTGRES_PASSWORD dans .env}
+      - DATABASE_URL=postgresql+asyncpg://govai:${POSTGRES_PASSWORD:?}@postgres:5432/govai2
       # Milvus
       - MILVUS_HOST=milvus
       - MILVUS_PORT=19530
@@ -40,7 +49,9 @@ services:
       # LLM (Ollama)
       - LLM_PROVIDER=ollama
       - LLM_BASE_URL=http://ollama:11434
-      - LLM_MODEL=llama3.2:latest
+      - LLM_MODEL=qwen2.5:7b-instruct
+      - LLM_MAX_TOKENS=2048
+      - LLM_NUM_CTX=8192
       # Embedding
       - EMBEDDING_PROVIDER=ollama
       - EMBEDDING_MODEL=mxbai-embed-large
@@ -48,7 +59,7 @@ services:
       # Neo4j (Knowledge Graph)
       - NEO4J_URI=bolt://neo4j:7687
       - NEO4J_USER=neo4j
-      - NEO4J_PASSWORD=neo4j_secret
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD:?renseignez NEO4J_PASSWORD dans .env}
       - NEO4J_DATABASE=govai
       # HuggingFace / reranker model cache
       - SENTENCE_TRANSFORMERS_HOME=/app/storage/model_cache
@@ -67,7 +78,16 @@ services:
       - .:/app
       - govai_storage:/app/storage
       - govai_logs:/app/logs
-      - govai_eval:/app/eval
+      # `eval/` est monté depuis l'hôte, non dans un volume nommé.
+      #
+      # Avec un volume nommé, `eval/` vu du conteneur n'était pas le dossier de
+      # l'hôte : tout rapport ou jeu de questions écrit par `docker exec`
+      # atterrissait dans le volume et restait invisible dans l'éditeur, le
+      # dépôt et les sauvegardes. Il fallait un `docker cp` pour le récupérer —
+      # et s'en souvenir. Les jeux de questions annotés étant le livrable le
+      # plus coûteux à reconstituer (action D01 : deux juristes), ils doivent
+      # vivre dans l'arborescence versionnée.
+      - ./eval:/app/eval
     depends_on:
       postgres:
         condition: service_healthy
@@ -89,9 +109,9 @@ services:
       resources:
         limits:
           cpus: "2.0"
-          memory: 1G
+          memory: 2G
         reservations:
-          memory: 512M
+          memory: 1G
     restart: unless-stopped
     networks:
       - govai
@@ -103,11 +123,9 @@ services:
     environment:
       POSTGRES_DB: govai2
       POSTGRES_USER: govai
-      POSTGRES_PASSWORD: govai_secret
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?renseignez POSTGRES_PASSWORD dans .env}"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U govai -d govai2"]
       interval: 10s
@@ -157,13 +175,10 @@ services:
     image: minio/minio:RELEASE.2024-11-07T00-52-20Z
     container_name: milvus-minio
     environment:
-      MINIO_ACCESS_KEY: minioadmin
-      MINIO_SECRET_KEY: minioadmin
+      MINIO_ACCESS_KEY: "${MINIO_ACCESS_KEY:?renseignez MINIO_ACCESS_KEY dans .env}"
+      MINIO_SECRET_KEY: "${MINIO_SECRET_KEY:?renseignez MINIO_SECRET_KEY dans .env}"
     volumes:
       - minio_data:/minio_data
-    ports:
-      - "9000:9000"
-      - "9001:9001"
     command: minio server /minio_data --console-address ":9001"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
@@ -187,11 +202,15 @@ services:
     environment:
       ETCD_ENDPOINTS: etcd:2379
       MINIO_ADDRESS: minio:9000
+      # Milvus ne recevait aucun identifiant et employait donc les valeurs par
+      # defaut de sa propre configuration : les memes que celles qui etaient
+      # ecrites en clair dans ce fichier, et donc publiees.
+      # Les lui transmettre est necessaire : sans cela, sortir le secret du
+      # depot coupe l'acces de Milvus au stockage de ses vecteurs.
+      MINIO_ACCESS_KEY_ID: "${MINIO_ACCESS_KEY:?renseignez MINIO_ACCESS_KEY dans .env}"
+      MINIO_SECRET_ACCESS_KEY: "${MINIO_SECRET_KEY:?renseignez MINIO_SECRET_KEY dans .env}"
     volumes:
       - milvus_data:/var/lib/milvus
-    ports:
-      - "19530:19530"
-      - "9091:9091"
     depends_on:
       etcd:
         condition: service_healthy
@@ -225,8 +244,6 @@ services:
       - node.name=govai2-node-1
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
-    ports:
-      - "9200:9200"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
       interval: 30s
@@ -246,10 +263,8 @@ services:
 
   # ── Ollama (LLM + Embedding, 100% local) ────────────────────────────────────
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.5.7
     container_name: govai2-ollama
-    ports:
-      - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
     healthcheck:
@@ -263,27 +278,27 @@ services:
       resources:
         limits:
           cpus: "4.0"
-          memory: 6G
+          memory: 9G
         reservations:
-          memory: 3G
+          memory: 4G
+          # GPU NVIDIA : Ollama décharge automatiquement autant de couches que
+          # la VRAM le permet, et bascule le reste sur CPU. Retirer ce bloc si
+          # la machine cible n'a pas de GPU NVIDIA (le conteneur refuserait de
+          # démarrer).
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
     restart: unless-stopped
     networks:
       - govai
-    # Pour GPU (décommenter si NVIDIA disponible au CENADI) :
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: 1
-    #           capabilities: [gpu]
 
   # ── Neo4j (Graphe de connaissances juridiques) ──────────────────────────────
   neo4j:
     image: neo4j:5.18-community
     container_name: govai2-neo4j
     environment:
-      NEO4J_AUTH: neo4j/neo4j_secret
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:?renseignez NEO4J_PASSWORD dans .env}"
       NEO4J_PLUGINS: '["apoc"]'
       NEO4J_dbms_memory_pagecache_size: 512M
       NEO4J_dbms_memory_heap_initial__size: 256M
@@ -292,9 +307,6 @@ services:
     volumes:
       - neo4j_data:/data
       - neo4j_logs:/logs
-    ports:
-      - "7474:7474"   # Browser HTTP
-      - "7687:7687"   # Bolt
     healthcheck:
       test: ["CMD", "neo4j", "status"]
       interval: 20s
@@ -314,7 +326,7 @@ services:
 
   # ── Init Ollama : pull des modèles au démarrage ───────────────────────────────
   ollama-init:
-    image: curlimages/curl:latest
+    image: curlimages/curl:8.11.1
     container_name: govai2-ollama-init
     depends_on:
       ollama:
@@ -322,7 +334,7 @@ services:
     entrypoint: >
       sh -c "
         echo 'Pulling LLM model...' &&
-        curl -s -X POST http://ollama:11434/api/pull -d '{\"name\":\"llama3.2:latest\"}' &&
+        curl -s -X POST http://ollama:11434/api/pull -d '{\"name\":\"qwen2.5:7b-instruct\"}' &&
         echo 'Pulling embedding model...' &&
         curl -s -X POST http://ollama:11434/api/pull -d '{\"name\":\"mxbai-embed-large\"}' &&
         echo 'Models ready.'
@@ -343,6 +355,11 @@ volumes:
   neo4j_logs:
   govai_storage:
   govai_logs:
+  # `govai_eval` n'est plus monté : `eval/` est désormais lié au dossier de
+  # l'hôte. La déclaration est conservée le temps de s'assurer que le volume ne
+  # retient rien d'unique — il a été comparé au dossier de l'hôte le
+  # 22 novembre 2026, sans écart — puis elle pourra être supprimée avec
+  # `docker volume rm govai2-sprint3_govai_eval`.
   govai_eval:
 
 # ── Réseau isolé ─────────────────────────────────────────────────────────────

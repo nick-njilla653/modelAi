@@ -196,7 +196,18 @@ class IngestionService:
             # ── Étape 5 : Persistance PostgreSQL ─────────────────────────────
             await report("persistance", 90, "Enregistrement des métadonnées")
             await self._persist_to_db(
-                doc_id, path, metadata, all_chunks, ocr_used, request, printed_pages
+                doc_id,
+                path,
+                metadata,
+                all_chunks,
+                ocr_used,
+                request,
+                printed_pages,
+                index_status=(
+                    IngestionStatus.COMPLETED.value
+                    if index_outcome.complete
+                    else IngestionStatus.PARTIAL.value
+                ),
             )
 
             # ── Étape 6 : Graphe de connaissances ────────────────────────────
@@ -571,6 +582,7 @@ class IngestionService:
         ocr_used: bool,
         request: IngestRequest,
         printed_pages: Optional[dict[int, int]] = None,
+        index_status: Optional[str] = None,
     ) -> None:
         """
         Persiste le document et ses chunks dans PostgreSQL.
@@ -630,7 +642,13 @@ class IngestionService:
                 version=metadata.version,
                 date_document=metadata.date_document,
                 ocr_used=ocr_used,
-                status=IngestionStatus.COMPLETED.value,
+                # Le statut suit l'issue réelle de l'indexation (action I01).
+                # Il était écrit à « completed » en dur : un document dont les
+                # vecteurs manquaient était enregistré comme complet, et la
+                # ligne contredisait le résultat rendu à l'appelant. Constaté
+                # en versant le corpus classé — trois documents « partial »
+                # pour une ligne « completed ».
+                status=index_status or IngestionStatus.COMPLETED.value,
                 # ── Provenance (action D04) ──────────────────────────────────
                 sha256=digest,
                 original_filename=(request.source or path.name),

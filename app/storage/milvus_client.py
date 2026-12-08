@@ -65,13 +65,33 @@ def get_collection_schema(dim: int) -> CollectionSchema:
 
 
 def ensure_collection() -> Collection:
-    """Crée ou récupère la collection Milvus."""
+    """
+    Crée ou récupère la collection Milvus, en se connectant si besoin.
+
+    La connexion était supposée faite par ailleurs : l'application l'ouvre au
+    démarrage. Un script qui ingère hors de l'application ne l'ouvrait pas, et
+    `insert_chunks` échouait sur
+    « ConnectionNotExistException: should create connection first ».
+
+    Constaté le 8 décembre 2026 sur l'ingestion du corpus classé : trois
+    documents sont entrés dans PostgreSQL et Elasticsearch **sans vecteurs**,
+    et l'issue par stockage de l'action I01 l'a rapporté — « milvus échec,
+    écrit None sur 3 attendus ». Sans elle, l'ingestion aurait été déclarée
+    réussie et la recherche dense aurait silencieusement ignoré ces
+    documents.
+
+    La connexion est donc ouverte ici, au plus près du besoin, plutôt que
+    laissée à la discipline de chaque appelant.
+    """
     global _collection
     settings = get_settings()
     collection_name = settings.milvus_collection_chunks
 
     if _collection is not None:
         return _collection
+
+    if not connections.has_connection("default"):
+        connect_milvus()
 
     if not utility.has_collection(collection_name):
         schema = get_collection_schema(settings.milvus_dim)

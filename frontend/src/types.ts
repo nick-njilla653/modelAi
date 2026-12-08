@@ -293,7 +293,80 @@ export interface CitationReport {
   lecture: string;
 }
 
-export type AppView = "chat" | "corpus" | "evaluation" | "health" | "finetuning";
+export type AppView =
+  | "chat"
+  | "dashboard"
+  | "corpus"
+  | "evaluation"
+  | "health"
+  | "finetuning";
+
+/**
+ * Un indicateur, tel que le serveur le rend.
+ *
+ * `valeur` nulle signifie **non mesure**, et `motif` dit pourquoi : afficher
+ * 0 sur zero mesure se lirait comme un resultat. C'est la convention que le
+ * lot L1 a etablie, et l'interface doit la respecter plutot que de masquer la
+ * tuile — une tuile absente passe pour un defaut d'affichage.
+ *
+ * `numerateur` et `denominateur` accompagnent les taux : « 30 % » ne dit pas
+ * s'il s'agit de 3 cas sur 10 ou de 300 sur 1000.
+ */
+export interface Indicateur {
+  valeur: number | string | null;
+  unite?: string;
+  numerateur?: number | null;
+  denominateur?: number | null;
+  source?: string;
+  mesure_le?: string | null;
+  cible?: number | null;
+  motif?: string;
+}
+
+export interface EtapeOrchestrateur {
+  etape: string;
+  duree_ms: number;
+}
+
+export interface MetricsOverview {
+  genere_le: string;
+  fenetre_jours: number;
+  corpus: Record<string, Indicateur | unknown>;
+  stockages: {
+    verdict?: { conforme: boolean; motifs: string[] };
+    stockages?: {
+      stockage: string;
+      verite: number;
+      stockage_effectif: number;
+      manquants: number;
+      orphelins: number;
+      coherent: boolean;
+      indisponible: string | null;
+    }[];
+    perimetre_conversationnel?: { etanche: boolean; chunks_de_conversation: number };
+    references_d_articles?: { collisions: number; sans_numero: number };
+    verite?: { documents: number; chunks: number };
+    indisponible?: string;
+  };
+  latence: Record<string, Indicateur>;
+  orchestrateur: {
+    etapes: EtapeOrchestrateur[];
+    total_ms?: number;
+    non_attribue_ms?: number | null;
+    mesure_le?: string | null;
+    source?: string;
+    indisponible?: string;
+  };
+  graphe: {
+    noeuds?: { etiquette: string; effectif: number }[];
+    relations?: { type: string; effectif: number }[];
+    indisponible?: string;
+  };
+  securite: Record<string, Indicateur | unknown>;
+  recherche: Record<string, Indicateur | unknown>;
+  journal: Record<string, Indicateur>;
+  lecture: string;
+}
 
 /** ── Fine-tuning ──────────────────────────────────────────────────────── */
 

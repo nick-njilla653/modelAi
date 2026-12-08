@@ -19,6 +19,7 @@ import type {
   IngestJob,
   ModelComparison,
   LoginResponse,
+  MetricsOverview,
   QueryRequest,
   QueryResponse,
   RedactionStyle,
@@ -463,3 +464,8 @@ export const changePassword = (currentPassword: string, newPassword: string) =>
 
 /** Liste des comptes (administrateur). */
 export const listAccounts = () => request<AccountView[]>("/auth/users");
+
+
+/** Indicateurs du systeme (administrateur). */
+export const getMetrics = (jours = 30) =>
+  request<MetricsOverview>(`/metrics/overview?jours=${jours}`);

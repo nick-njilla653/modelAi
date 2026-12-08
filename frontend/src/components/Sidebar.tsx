@@ -95,6 +95,7 @@ export function Sidebar({
         <nav className="view-nav" aria-label="Sections">
           {([
             { id: "chat", label: "Conversation", icon: <IconChat size={14} /> },
+            { id: "dashboard", label: "Indicateurs", icon: <IconChart size={14} /> },
             { id: "corpus", label: "Corpus", icon: <IconBook size={14} /> },
             { id: "evaluation", label: "Évaluation", icon: <IconChart size={14} /> },
             { id: "health", label: "Santé", icon: <IconPulse size={14} /> },

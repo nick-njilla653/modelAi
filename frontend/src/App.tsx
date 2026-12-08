@@ -11,6 +11,7 @@ import {
 } from "./auth";
 import { Composer } from "./components/Composer";
 import { CorpusView } from "./components/CorpusView";
+import { DashboardView } from "./components/DashboardView";
 import { EvaluationView } from "./components/EvaluationView";
 import { FineTuningView } from "./components/FineTuningView";
 import { HealthView } from "./components/HealthView";
@@ -416,7 +417,9 @@ export function App() {
             <IconSidebar />
           </button>
           <span className="topbar-title">
-            {view === "corpus"
+            {view === "dashboard"
+              ? "Indicateurs du système"
+              : view === "corpus"
               ? "Corpus documentaire"
               : view === "health"
               ? "Santé des services"
@@ -438,6 +441,7 @@ export function App() {
           </button>
         </div>
 
+        {view === "dashboard" && canAccess("dashboard") && <DashboardView />}
         {view === "health" && canAccess("health") && <HealthView />}
         {view === "corpus" && canAccess("corpus") && <CorpusView />}
         {view === "evaluation" && canAccess("evaluation") && <EvaluationView />}

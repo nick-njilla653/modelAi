@@ -45,6 +45,8 @@ logger = get_logger(__name__)
 # aux vues du frontend (`AppView`), pour que le rapprochement soit direct.
 WORKSPACES: dict[str, Role] = {
     "chat": Role.USAGER,
+    # Tableau de bord des indicateurs : il décrit l'installation entière.
+    "dashboard": Role.ADMINISTRATEUR,
     "corpus": Role.GESTIONNAIRE,
     "health": Role.ADMINISTRATEUR,
     "evaluation": Role.ADMINISTRATEUR,

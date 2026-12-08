@@ -1854,3 +1854,277 @@ button {
 .citation-stat.weak {
   color: var(--warn);
 }
+
+/* ── Tableau de bord des indicateurs ─────────────────────────────────────── */
+/*
+   Les marques sont fines et la donnée est la seule chose qui ait le droit
+   d'être forte. Une seule teinte pour la magnitude — les étapes et les taux
+   ne sont pas des identités à distinguer — et les couleurs d'état réservées
+   aux états, toujours doublées d'un mot.
+*/
+
+.view-pad {
+  padding: 18px 22px 36px;
+  overflow-y: auto;
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.dashboard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.dashboard-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+/* Les filtres sur une seule ligne, au-dessus des indicateurs. */
+.dashboard-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-window {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.dashboard-lead,
+.dashboard-note,
+.dashboard-foot {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.dashboard-foot {
+  color: var(--text-faint);
+}
+
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dashboard-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ── Tuiles ──────────────────────────────────────────────────────────────── */
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 10px;
+}
+
+.kpi-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  min-width: 0;
+}
+
+.kpi-title {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Le chiffre est ce qu'on vient lire : il porte la hiérarchie à lui seul. */
+.kpi-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-value-absent {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+
+.kpi-base {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-note {
+  font-size: 0.68rem;
+  color: var(--text-faint);
+  line-height: 1.35;
+}
+
+.kpi-absent {
+  border-style: dashed;
+}
+
+/* L'état porte un mot ; la couleur l'accompagne sans le porter seule. */
+.kpi-target {
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+.kpi-target.ok { color: var(--good); }
+.kpi-target.ko { color: var(--warn); }
+
+/* ── Jauge : un rapport contre sa limite ─────────────────────────────────── */
+
+.meter {
+  display: block;
+  height: 5px;
+  margin: 4px 0 2px;
+  border-radius: 999px;
+  background: var(--bg-hover);
+  overflow: hidden;
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  /* Extrémité arrondie côté donnée, carrée sur la ligne de base. */
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+.meter-fill.alerte {
+  background: var(--warn);
+}
+
+/* ── Barres d'étapes : une seule teinte, classées ────────────────────────── */
+
+.stage-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stage-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 168px) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  /* Cible de survol plus grande que la marque. */
+  padding: 2px 0;
+}
+
+.stage-name {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage-track {
+  display: block;
+  height: 10px;
+  background: var(--bg-hover);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.stage-fill {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+.stage-row:hover .stage-fill {
+  filter: brightness(1.12);
+}
+
+.stage-value {
+  font-size: 0.73rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  min-width: 52px;
+  text-align: right;
+}
+
+/* ── Tableau ─────────────────────────────────────────────────────────────── */
+
+.dashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+  padding: 6px 10px;
+  text-align: right;
+  /* Hairline, pleine, discrète : jamais de pointillés. */
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-table th:first-child,
+.dashboard-table td:first-child {
+  text-align: left;
+  font-variant-numeric: normal;
+}
+
+.dashboard-table th {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.chiffre-alerte {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.etat-pastille {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 500;
+  border: 1px solid var(--border);
+}
+.etat-pastille.ok { color: var(--good); }
+.etat-pastille.ko { color: var(--bad); }
+
+@media (max-width: 720px) {
+  .stage-row {
+    grid-template-columns: 1fr auto;
+  }
+  /* La barre passe sous le nom quand la liste est étroite. */
+  .stage-track {
+    grid-column: 1 / -1;
+  }
+}
